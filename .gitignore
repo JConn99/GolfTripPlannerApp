@@ -41,3 +41,7 @@ apps/mobile/ios/
 # Misc
 .DS_Store
 *.pem
+
+# Claude Code (local only; .claude/agents is committed)
+.claude/worktrees/
+.claude/settings.local.json
