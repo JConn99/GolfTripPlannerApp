@@ -41,6 +41,7 @@ An all-in-one platform for informal friend groups who organize annual golf trips
 - **Guest access** — join via code/link, no account required
 - Progressive identity: guests are nudged to create an account at natural moments
 - Guest-to-account migration must be planned from the start (link historical data)
+- **Decision:** guests are Supabase **anonymous users**. Converting with `linkIdentity()` (Google/Apple) or `updateUser({ email })` keeps the same user id, so all their data carries over with no migration. Requires *Anonymous sign-ins* and *Manual linking* to be enabled in Supabase Auth settings.
 
 ### Tournaments
 - Multiple tournaments supported per user/group
@@ -53,7 +54,7 @@ An all-in-one platform for informal friend groups who organize annual golf trips
 | **Organizer** | Creates the tournament. Full access. One per tournament. |
 | **Admin** | Assigned by Organizer. Full access. Multiple allowed. |
 | **Participant** | Can score their own matches, send messages, view trip info. |
-| **Guest** | Same as Participant but no persistent account. |
+| **Guest** | Same as Participant but no persistent account. Not a stored role: a Participant whose login is anonymous. |
 
 The only functional difference between Organizer and Admin is who created the tournament.
 
@@ -130,6 +131,20 @@ GolfTripPlannerApp/
 - Guest participants need a path to claim their data when they create an account later
 - Roles are per-tournament (a user can be Organizer in one tournament, Participant in another)
 
+### Database Schema (core — `supabase/migrations/`)
+| Table | Purpose |
+|---|---|
+| `profiles` | One per auth user (incl. guests); auto-created on sign-up from OAuth name/avatar |
+| `tournaments` | Only `name` required (defaults to "Untitled tournament"); dates/location optional; unique 6-char `join_code`; `created_by` = Organizer, immutable |
+| `teams` | Ryder Cup sides within a tournament (name, color, sort order) |
+| `tournament_members` | Person ↔ tournament: `role` (organizer/admin/participant), team, captain flag, handicap. `user_id` may be null = roster placeholder added before the person signs up |
+
+- **RLS:** members see only their tournaments and fellow members' profiles; Organizer/Admins edit tournament, teams and members; exactly one Organizer, who can't be demoted or removed; only the Organizer deletes a tournament; guests can't create tournaments; anyone can leave.
+- **Joining:** `rpc('join_tournament', { p_join_code, p_display_name? })` — case-insensitive, idempotent, works for guests. Admins cannot attach other people's accounts directly.
+- **Types:** generated into `packages/shared/src/database.types.ts`; both Supabase clients are typed with `Database`. Regenerate after every migration.
+- **Workflow:** each migration is a file in `supabase/migrations/<version>_<name>.sql` matching the version recorded in the database.
+- **Not yet built:** claiming a roster placeholder when that person joins; scoring tables (on hold until jrnrc-score.org code is obtained); chat, finances, polls.
+
 ---
 
 ## 4. Existing Assets
@@ -139,7 +154,7 @@ GolfTripPlannerApp/
 - Ryder Cup-style scoring: Team A vs Team B, Day 1 and Day 2, Hole View, live leaderboard, admin functionality, highlight alerts
 - This is the source of truth for the scoring feature
 - Code will be brought into the monorepo — review before designing scoring architecture
-- Status: code not yet reviewed
+- Status: **on hold** — code not yet obtained. Scoring schema and features are deliberately left blank until it is; everything else proceeds without it.
 
 ---
 
@@ -159,6 +174,8 @@ GolfTripPlannerApp/
 - [ ] App name / branding (trademark concern with "Ryder" — not a priority yet)
 - [ ] Android support timeline
 - [ ] Whether Admins can create forms/polls or only Organizers
+- [ ] Enable *Anonymous sign-ins* + *Manual linking* in Supabase Auth (dashboard) before guest flow is built
+- [ ] How a joining user claims a roster placeholder (match by name? admin assigns?)
 
 ---
 
@@ -171,5 +188,6 @@ GolfTripPlannerApp/
 - [x] GitHub repo live
 - [x] Supabase project created and wired into web + mobile clients
 - [ ] Authentication
-- [ ] Database schema
+- [x] Database schema — core (profiles, tournaments, teams, members, join codes, RLS)
+- [ ] Database schema — scoring, chat, finances, polls
 - [ ] Any actual features
