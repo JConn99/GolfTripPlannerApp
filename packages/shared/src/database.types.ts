@@ -204,6 +204,15 @@ export type Database = {
         Args: { p_display_name?: string; p_join_code: string }
         Returns: string
       }
+      tournament_preview: {
+        Args: { p_join_code: string }
+        Returns: {
+          end_date: string
+          location: string
+          name: string
+          start_date: string
+        }[]
+      }
     }
     Enums: {
       tournament_role: "organizer" | "admin" | "participant"

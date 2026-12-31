@@ -117,6 +117,14 @@ GolfTripPlannerApp/
 | Web hosting | Vercel |
 | Mobile builds | Expo EAS |
 
+### Authentication (mobile — `apps/mobile/src/`)
+- Expo Router with protected routes: `sign-in` / `join` when signed out, `(app)` when signed in (`src/app/_layout.tsx`)
+- `src/lib/auth.tsx` — `AuthProvider` / `useAuth()`: session, `isGuest`, email code sign-in, guest join, sign-out
+- **Email:** 6-digit code (`signInWithOtp` → `verifyOtp`), no deep links needed
+- **Guest:** code → preview → name → `signInAnonymously` (name stored as `full_name`) → `join_tournament`; a failed join signs the guest back out
+- **Blocked on setup:** email codes need **custom SMTP** (free-plan projects created after Jun 3 2026 can't edit templates on the built-in sender, and it only delivers to team members). Then add `{{ .Token }}` to the *Magic link* and *Confirm sign up* templates. Google/Apple need provider credentials.
+- Web sign-in not built yet
+
 ### Supabase
 - Preferred backend — one of the developers has prior experience with it
 - Will use: PostgreSQL, Auth, Realtime (for live scoring), Storage, Edge Functions
@@ -141,6 +149,7 @@ GolfTripPlannerApp/
 
 - **RLS:** members see only their tournaments and fellow members' profiles; Organizer/Admins edit tournament, teams and members; exactly one Organizer, who can't be demoted or removed; only the Organizer deletes a tournament; guests can't create tournaments; anyone can leave.
 - **Joining:** `rpc('join_tournament', { p_join_code, p_display_name? })` — case-insensitive, idempotent, works for guests. Admins cannot attach other people's accounts directly.
+- **Preview:** `rpc('tournament_preview', { p_join_code })` — callable signed-out; returns only name/dates/location so the app can show "Join <name>?" and reject bad codes before creating a guest account.
 - **Types:** generated into `packages/shared/src/database.types.ts`; both Supabase clients are typed with `Database`. Regenerate after every migration.
 - **Workflow:** each migration is a file in `supabase/migrations/<version>_<name>.sql` matching the version recorded in the database.
 - **Not yet built:** claiming a roster placeholder when that person joins; scoring tables (on hold until jrnrc-score.org code is obtained); chat, finances, polls.
@@ -174,7 +183,10 @@ GolfTripPlannerApp/
 - [ ] App name / branding (trademark concern with "Ryder" — not a priority yet)
 - [ ] Android support timeline
 - [ ] Whether Admins can create forms/polls or only Organizers
-- [ ] Enable *Anonymous sign-ins* + *Manual linking* in Supabase Auth (dashboard) before guest flow is built
+- [x] Enable *Anonymous sign-ins* in Supabase Auth
+- [ ] Enable *Manual linking* (needed for guest → Google/Apple upgrade)
+- [ ] Set up custom SMTP (e.g. Resend) + add `{{ .Token }}` to email templates
+- [ ] Google OAuth client + Apple Developer account for social login
 - [ ] How a joining user claims a roster placeholder (match by name? admin assigns?)
 
 ---
@@ -187,7 +199,8 @@ GolfTripPlannerApp/
 - [x] `packages/shared` — shared types (UserRole, Tournament)
 - [x] GitHub repo live
 - [x] Supabase project created and wired into web + mobile clients
-- [ ] Authentication
+- [x] Authentication — mobile: email code + guest join (Expo Router, protected routes)
+- [ ] Authentication — web; Google/Apple; guest → account upgrade
 - [x] Database schema — core (profiles, tournaments, teams, members, join codes, RLS)
 - [ ] Database schema — scoring, chat, finances, polls
 - [ ] Any actual features
