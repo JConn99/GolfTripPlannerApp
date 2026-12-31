@@ -68,6 +68,20 @@ export default function SignInPage() {
             <button className="button" disabled={loading || !EMAIL_PATTERN.test(email.trim())}>
               {loading ? "Sending…" : "Email me a code"}
             </button>
+            {/* Dev only: email delivery isn't set up yet, so codes for the seeded test account are issued by hand. */}
+            {process.env.NODE_ENV === "development" && (
+              <button
+                type="button"
+                className="button link"
+                disabled={!EMAIL_PATTERN.test(email.trim())}
+                onClick={() => {
+                  setCodeSent(true);
+                  setError(null);
+                }}
+              >
+                I already have a code (dev only)
+              </button>
+            )}
           </form>
         ) : (
           <form onSubmit={onVerify}>

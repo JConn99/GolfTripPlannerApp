@@ -7,6 +7,7 @@
   --danger: #b3261e;
   --background: #ffffff;
   --surface: #f4f6f4;
+  --surface-hover: #e9ede9;
 }
 
 * {
@@ -82,7 +83,8 @@ label {
   font-weight: 600;
 }
 
-input {
+input,
+textarea {
   font: inherit;
   font-size: 17px;
   font-weight: 400;
@@ -92,7 +94,12 @@ input {
   color: var(--text);
 }
 
-input:focus-visible {
+textarea {
+  resize: vertical;
+}
+
+input:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 1px;
 }
@@ -168,4 +175,71 @@ input:focus-visible {
 .spacer {
   flex-grow: 1;
   min-height: 24px;
+}
+
+.small {
+  font-size: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+.row > label {
+  flex: 1;
+  min-width: 0;
+}
+
+.back-link {
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.notes {
+  white-space: pre-wrap;
+}
+
+.align-start {
+  align-self: flex-start;
+  padding: 0;
+}
+
+.button.danger {
+  color: var(--danger);
+}
+
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link:hover {
+  background: var(--surface-hover);
+}
+
+.join-code {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lists */
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
 }

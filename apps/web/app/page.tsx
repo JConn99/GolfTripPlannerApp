@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { roleLabel } from "@repo/shared";
 import { createClient } from "@/lib/supabase/server";
 import { JoinForm } from "./join-form";
 import { SignOutButton } from "./sign-out-button";
@@ -36,17 +38,26 @@ export default async function HomePage() {
 
         <h2>Your tournaments</h2>
         {tournaments.length === 0 ? (
-          <p className="muted">You&apos;re not in any tournaments yet. Ask your organizer for a code.</p>
+          <p className="muted">
+            {isGuest
+              ? "You're not in any tournaments yet. Ask your organizer for the join code."
+              : "You're not in any tournaments yet. Start one, or join with your organizer's join code."}
+          </p>
         ) : (
           tournaments.map(({ role, tournament }) => (
-            <div key={tournament.id} className="card">
+            <Link key={tournament.id} href={`/tournaments/${tournament.id}`} className="card card-link">
               <span className="card-title">{tournament.name}</span>
               <span className="card-meta">
-                {role[0]!.toUpperCase() + role.slice(1)}
-                {role !== "participant" ? ` · Code ${tournament.join_code}` : ""}
+                {roleLabel(role)}
+                {role !== "participant" ? ` · Join code ${tournament.join_code}` : ""}
               </span>
-            </div>
+            </Link>
           ))
+        )}
+        {!isGuest && (
+          <Link href="/tournaments/new" className="button">
+            Create a tournament
+          </Link>
         )}
 
         <h2>Join a tournament</h2>
