@@ -130,6 +130,11 @@ GolfTripPlannerApp/
 - Same Supabase calls as mobile; shared helpers (`errorMessage`, `normalizeJoinCode`, `formatDateRange`, …) live in `packages/shared/src/auth.ts`
 - `next.config.js` has `transpilePackages: ["@repo/shared"]` (workspace package ships TS source); `@/*` path alias maps to `apps/web/`
 
+### Agents & review gates
+- `.claude/agents/security-privacy.md` — security/privacy/legal reviewer; runs before every code PR (see CLAUDE.md "Review gates")
+- `.claude/agents/brand-guardian.md` — brand reviewer for user-facing changes now; marketing strategy later
+- Brand source of truth: `docs/BRAND.md` (mostly TBD — waiting on brand decisions)
+
 ### Supabase
 - Preferred backend — one of the developers has prior experience with it
 - Will use: PostgreSQL, Auth, Realtime (for live scoring), Storage, Edge Functions
@@ -226,6 +231,16 @@ Deferred work we've agreed to come back to. Check items off (or delete them) as 
 - [ ] Claim a roster placeholder when that person joins (see Open Questions)
 - [ ] Display-name editing for email users (currently only asked when joining)
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
+
+### Security, privacy & legal (pre-launch — flagged by the `security-privacy` agent's checklist)
+- [ ] **In-app account deletion** (App Store rule 5.1.1(v) for any app with account creation)
+- [ ] **Sign in with Apple** whenever Google sign-in ships on iOS (App Store rule 4.8)
+- [ ] **Privacy policy + terms of service** (needed for App Store, CCPA/CPRA; lawyer review)
+- [ ] **App Store privacy "nutrition label"** matching actual data collection
+- [ ] Age gate / terms acceptance so we don't knowingly collect data from under-13s (COPPA)
+- [ ] Security headers on web (CSP, frame-ancestors, Referrer-Policy)
+- [ ] Review `npm audit` findings (3 moderate as of Dec 2026)
+- [ ] Payments: use Stripe/Apple Pay (never store cards); get advice before the app ever holds or moves money between users
 
 ### Tech debt / hardening
 - [ ] Mobile linting: `eslint-config-expo` crashes on the repo-wide TypeScript 7, so mobile has no lint step
