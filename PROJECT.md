@@ -133,7 +133,7 @@ GolfTripPlannerApp/
 ### Agents & review gates
 - `.claude/agents/security-privacy.md` — security/privacy/legal reviewer; runs before every code PR (see CLAUDE.md "Review gates")
 - `.claude/agents/brand-guardian.md` — brand reviewer for user-facing changes now; marketing strategy later
-- Brand source of truth: `docs/BRAND.md` (mostly TBD — waiting on brand decisions)
+- Brand source of truth: `docs/BRAND.md` (direction set: positioning, personality, palette; name, voice, typefaces, logo still TBD)
 
 ### Supabase
 - Preferred backend — one of the developers has prior experience with it
@@ -189,7 +189,7 @@ GolfTripPlannerApp/
 
 - [ ] Review jrnrc-score.org code and determine integration approach
 - [ ] Finalize pricing model
-- [ ] App name / branding (trademark concern with "Ryder" — not a priority yet)
+- [ ] App name / branding — working name **The Annual** (placeholder, not final; needs trademark clearance). Direction in `docs/BRAND.md`. Avoid "Ryder".
 - [ ] Android support timeline
 - [ ] Whether Admins can create forms/polls or only Organizers
 - [ ] How a joining user claims a roster placeholder (match by name? admin assigns?)

@@ -1,28 +1,45 @@
 # Brand Guide
 
-> Source of truth for how the product looks, sounds and is positioned. The `brand-guardian` agent checks every user-facing change against this file. Sections marked **TBD** are waiting on decisions — fill them in rather than letting code set the precedent.
+> Source of truth for how the product looks, sounds and is positioned. The `brand-guardian` agent checks every user-facing change against this file. Sections marked **TBD** are waiting on decisions — fill them in rather than letting code set the precedent. Sections marked **Direction** are agreed in spirit but not final.
+
+**The core principle:** *the product organizes the experience; the brand is about the experience itself.* The app handles the practical details. The brand should bring to mind the anticipation of the trip, the friendships, the competition and the tradition of getting together every year. A golfer who sees it should think "whoever made this understands golf trips", not "this is tournament software".
 
 ---
 
 ## 1. Name
 
-- **Working name:** Golf Trip Planner (placeholder)
-- **Final name:** TBD
-- **Constraints:** avoid third-party marks — no "Ryder" / "Ryder Cup" in the product name, store listing or marketing (trademark concern noted in PROJECT.md). Describe the format generically: "Ryder Cup-style" only in descriptive copy if cleared, otherwise "team match play".
+- **Working name:** **The Annual** (placeholder, may change). Use it in new copy and design work. The app UI still says "Golf Trip Planner" in a few places (`apps/web/app/layout.tsx`, `apps/web/app/sign-in/page.tsx`, `apps/mobile/src/app/sign-in.tsx`); switch those in the next UI change.
+- **Final name:** TBD, parked for now. Don't settle on one too early.
+- **Why The Annual leads:** It captures the yearly tradition, isn't tied to golf, sounds like an event rather than an app, and works on merchandise. Trademark risk: it's a common phrase, so it may be hard to register or protect (see below).
+- **Other favorites:** The Weekend, The Occasion, The Gathering, Elsewhere, The Pursuit.
+- **Also considered:** The Tradition, The Reunion, The Outing, The Fellowship, The Assembly, The Getaway, The Collective; Outpost, Commonplace, Good Company, Fieldwork, The Circuit, Offscript, The Social, The Long Weekend.
+- **Possible naming system (Direction):** the brand is the umbrella (e.g. *The Annual*), and each group's competition is its **Invitational** (e.g. "the 2027 Invitational"). This keeps the brand broader than golf while keeping traditional tournament language inside the product.
+- **Naming criteria:**
+  - One or two real words. Not invented, not awkward mash-ups, not generic software names.
+  - Doesn't need to say "golf". Golf is what the group does, not what the brand has to be called. The name should be able to grow beyond golf.
+  - Suggests some mix of tradition, travel, competition, getting together and friendship.
+  - Sounds like an established brand, or an event people look forward to.
+  - Works on an app icon, a golf hat, merchandise, a tournament invitation and a website.
+- **Screening, once we have finalists:** preliminary U.S. trademark check (Class 9 apps, 42 SaaS, 41 sports events/competitions, 25 apparel), domain availability, and App Store / Google Play name conflicts. A trademark attorney does a full clearance search before we commit. Check THE ANNUAL first, before adding generic words to make it more distinctive.
+- **Constraints:** avoid third-party marks. No "Ryder" or "Ryder Cup" in the product name, store listing or marketing (trademark concern noted in PROJECT.md). Describe the format generically: "Ryder Cup-style" only in descriptive copy if cleared, otherwise "team match play".
 
 ## 2. Positioning
 
 - **Who it's for:** informal friend groups who take an annual golf trip and play a team competition. Not golf clubs, businesses or tournament pros.
 - **The buyer:** the organizer — the one person who ends up doing everything.
-- **The promise:** one place for the whole trip — dates, roster and teams, group chat, money, and live scoring — so the organizer's job gets easy and everyone else has more fun.
-- **Versus competitors** (Golf Genius, ForeLeft!, Hoofr): simpler, more social, more affordable; built for friends, not enterprises.
-- **Price stance:** budget-friendly; free for participants, small one-time organizer fee (not final).
+- **What we are:** the organization behind the annual golf trip. We provide the roadmap and the tools (dates, logistics, roster and teams, pairings, group chat, money, live scoring and leaderboards).
+- **What we're not:** a concierge or travel agent. We don't book hotels, flights or tee times. Copy should say everything is *organized*, never suggest that *we* handle every detail personally.
+- **The promise:** one place for the organizer to coordinate everything, and one place for everyone else to see what's happening.
+- **Taglines (Direction, not final):** "The organization behind the annual golf trip." · "Your golf trip, properly organized." · "Make a weekend of it." · "Every detail. Every round." · "The planning, the pairings, the competition, the tradition."
+- **Versus competitors** (Golf Genius, ForeLeft!, Hoofr): simpler, more social, better looking; built for friends, not enterprises. Should never look like generic tournament-management software.
+- **Price stance:** budget-friendly; free for participants, small one-time organizer fee (not final). **Premium feel, approachable price.** The brand looks like a private club; the price doesn't.
 
 ## 3. Personality & voice
 
-- **Personality:** TBD (e.g. 3–5 adjectives)
-- **Voice:** TBD — how we sound (e.g. casual? clubhouse banter? straightforward?)
-- **Humor:** TBD — how much trash talk / golf humor is on-brand
+- **Personality (Direction):** *elegant tradition meets the modern social game.* Premium but approachable · traditional but not dated · sophisticated but not stuffy · social and fun · competitive · organized and polished · timeless, not trendy.
+- **Reference points:** traditional private golf clubs, heritage golf culture, premium travel brands, boutique hospitality, modern golf lifestyle brands, classic tournament invitations and scorecards.
+- **Voice:** TBD. Likely: confident and warm, like a well-run clubhouse. Polished, not formal.
+- **Humor:** TBD. How much trash talk / golf humor is on-brand
 - **We say / we don't say:** TBD
 
 ## 4. Glossary (product vocabulary)
@@ -36,19 +53,35 @@
 | Guest | A participant without a full account | Anonymous |
 | Join code | The 6-character code to join a tournament | Invite code, PIN |
 
-*(Current UI follows this table; confirm or change.)*
+*(Current UI follows this table; confirm or change.)* **Open:** if the naming system above is adopted, decide whether "Tournament" becomes "Invitational" in the UI, and how "trip" fits in.
 
 ## 5. Visual identity
 
-- **Logo:** TBD
-- **App icon:** TBD
-- **Colors:** TBD. *Current placeholder in code:* primary green `#1f6f43` (hover `#16532f`), text `#1a1a1a`, muted `#6b6b6b`, border `#d6d6d6`, danger `#b3261e`, surface `#f4f6f4` — defined in `apps/web/app/globals.css` and `apps/mobile/src/components/ui.tsx`.
-- **Typography:** TBD. *Current:* Geist (web), system font (mobile).
-- **Imagery / illustration style:** TBD
+- **Logo (Direction):** a strong, elegant wordmark, plus a secondary monogram or crest. Subtle golf or travel references at most. **No golf ball and flag.** Must work on merchandise, tournament materials and screens.
+- **App icon:** TBD (likely the monogram/crest)
+- **Colors (Direction):** muted, traditional, sophisticated. No bright golf greens or generic sports-app colors.
+
+  | Name | Hex | Notes |
+  |---|---|---|
+  | Clubhouse green | `#173C32` | Primary. Text on ivory 9.3:1 |
+  | Warm ivory | `#E9E1D1` | Background / surface |
+  | Midnight navy | `#263448` | Secondary. Text on ivory 9.7:1 |
+  | Burgundy | `#812F35` | Accent. Text on ivory 6.8:1 |
+  | Saddle brown | `#9A7651` | Accent for decoration only. 3.2:1 on ivory, so only for large text (18pt+) or non-text details |
+  | Muted stone | `#A8A18F` | Borders/dividers only. 2.0:1 on ivory, never for text |
+
+  *Current placeholder in code (not yet migrated):* primary green `#1f6f43` (hover `#16532f`), text `#1a1a1a`, muted `#6b6b6b`, border `#d6d6d6`, danger `#b3261e`, surface `#f4f6f4` — defined in `apps/web/app/globals.css` and `apps/mobile/src/components/ui.tsx`. Still to decide: hover/pressed shades, a readable muted-text gray, and an error red that isn't confused with burgundy.
+- **Typography (Direction):** a traditional serif for the brand name, headings and editorial moments; a clean modern sans-serif for the interface, navigation and data (scores, tables). Specific typefaces TBD. *Current:* Geist (web), system font (mobile).
+- **Imagery / illustration style:** TBD. Think invitations, scorecards, travel.
 - **Dark mode:** TBD
 
 ## 6. Marketing
 
+- **Brand ambition:** a timeless lifestyle brand built around bringing people together for memorable trips and competitions, starting with golf. Something people are proud to wear on a hat or put on a golf bag.
 - **Channels:** TBD
-- **Key messages:** TBD
+- **Key messages:** see taglines in §2
 - **Campaigns:** TBD (future — owned by the `brand-guardian` agent's strategy role)
+
+## 7. How we're working through this
+
+Decide one thing at a time. Don't lock the name early. Rough order: name → voice → typefaces → logo/icon → final palette and UI tokens. Then screen the finalist names (trademark, domain, app stores).
