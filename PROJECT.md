@@ -119,7 +119,10 @@ GolfTripPlannerApp/
 ### Supabase
 - Preferred backend — one of the developers has prior experience with it
 - Will use: PostgreSQL, Auth, Realtime (for live scoring), Storage, Edge Functions
-- Not yet set up — pending
+- Project: `GolfTripPlanner` (ref `rpdliltsxmmuleziwxwe`, us-east-2, free plan) — https://rpdliltsxmmuleziwxwe.supabase.co
+- Clients: `apps/web/lib/supabase/{client,server}.ts` (`@supabase/ssr`), `apps/mobile/lib/supabase.ts` (`@supabase/supabase-js` + `expo-sqlite` session storage)
+- Env: copy each app's `.env.example` to `.env.local` (publishable key only — never the secret key in app code)
+- Single project for now; add a separate prod project before launch
 
 ### Key Data Model Considerations
 - Everything scoped to a tournament (users belong to tournaments, scores belong to tournaments, etc.)
@@ -150,7 +153,7 @@ GolfTripPlannerApp/
 
 ## 6. Open Questions
 
-- [ ] Supabase project setup
+- [x] Supabase project setup
 - [ ] Review jrnrc-score.org code and determine integration approach
 - [ ] Finalize pricing model
 - [ ] App name / branding (trademark concern with "Ryder" — not a priority yet)
@@ -166,7 +169,7 @@ GolfTripPlannerApp/
 - [x] `apps/mobile` — Expo blank TypeScript template
 - [x] `packages/shared` — shared types (UserRole, Tournament)
 - [x] GitHub repo live
-- [ ] Supabase project
+- [x] Supabase project created and wired into web + mobile clients
 - [ ] Authentication
 - [ ] Database schema
 - [ ] Any actual features
