@@ -143,7 +143,7 @@ GolfTripPlannerApp/
 - **Joining:** `rpc('join_tournament', { p_join_code, p_display_name? })` — case-insensitive, idempotent, works for guests. Admins cannot attach other people's accounts directly.
 - **Types:** generated into `packages/shared/src/database.types.ts`; both Supabase clients are typed with `Database`. Regenerate after every migration.
 - **Workflow:** each migration is a file in `supabase/migrations/<version>_<name>.sql` matching the version recorded in the database.
-- **Not yet built:** claiming a roster placeholder when that person joins; scoring tables (pending jrnrc-score.org review); chat, finances, polls.
+- **Not yet built:** claiming a roster placeholder when that person joins; scoring tables (on hold until jrnrc-score.org code is obtained); chat, finances, polls.
 
 ---
 
@@ -154,7 +154,7 @@ GolfTripPlannerApp/
 - Ryder Cup-style scoring: Team A vs Team B, Day 1 and Day 2, Hole View, live leaderboard, admin functionality, highlight alerts
 - This is the source of truth for the scoring feature
 - Code will be brought into the monorepo — review before designing scoring architecture
-- Status: code not yet reviewed
+- Status: **on hold** — code not yet obtained. Scoring schema and features are deliberately left blank until it is; everything else proceeds without it.
 
 ---
 
