@@ -9,14 +9,14 @@ import {
   TOURNAMENT_NAME_MAX,
   tournamentDetailsToRow,
   validateTournamentDetails,
-  type Tournament,
+  type TournamentDetails,
   type TournamentDetailsInput,
 } from "@repo/shared";
 import { createClient } from "@/lib/supabase/client";
 
 type Props =
   | { mode: "create" }
-  | { mode: "edit"; tournament: Tournament; onDone: () => void };
+  | { mode: "edit"; tournament: TournamentDetails; onDone: () => void };
 
 /** Name, dates, location and notes. Creates a tournament, or edits one. */
 export function TournamentForm(props: Props) {

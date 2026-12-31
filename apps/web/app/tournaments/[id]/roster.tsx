@@ -1,0 +1,267 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import {
+  DISPLAY_NAME_MAX,
+  errorMessage,
+  formatHandicap,
+  parseHandicap,
+  roleLabel,
+  type TournamentRole,
+} from "@repo/shared";
+import { createClient } from "@/lib/supabase/client";
+
+export type RosterMember = {
+  id: string;
+  isSelf: boolean;
+  hasJoined: boolean;
+  display_name: string;
+  role: TournamentRole;
+  handicap: number | null;
+  teamName: string | null;
+};
+
+const ROLE_ORDER = { organizer: 0, admin: 1, participant: 2 } as const;
+
+/** The roster. The Organizer and Admins can add, edit and remove players. */
+export function Roster({
+  tournamentId,
+  members,
+  canManage,
+}: {
+  tournamentId: string;
+  members: RosterMember[];
+  canManage: boolean;
+}) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const roster = [...members].sort(
+    (a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.display_name.localeCompare(b.display_name),
+  );
+
+  return (
+    <>
+      <h2>
+        Roster <span className="muted">· {roster.length}</span>
+      </h2>
+      <ul className="list">
+        {roster.map((m) =>
+          editingId === m.id ? (
+            <li key={m.id} className="list-item">
+              <EditMember member={m} onDone={() => setEditingId(null)} />
+            </li>
+          ) : (
+            <li key={m.id} className="list-item list-item-row">
+              <span className="list-item-main">
+                <span>
+                  {m.display_name}
+                  {m.isSelf && <span className="muted"> (you)</span>}
+                </span>
+                <span className="card-meta">{memberMeta(m)}</span>
+              </span>
+              {canManage && (
+                <button
+                  type="button"
+                  className="button link compact"
+                  onClick={() => {
+                    setAdding(false);
+                    setEditingId(m.id);
+                  }}
+                  aria-label={`Edit ${m.display_name}`}
+                >
+                  Edit
+                </button>
+              )}
+            </li>
+          ),
+        )}
+      </ul>
+      {canManage &&
+        (adding ? (
+          <AddPlayer tournamentId={tournamentId} onDone={() => setAdding(false)} />
+        ) : (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => {
+              setEditingId(null);
+              setAdding(true);
+            }}
+          >
+            Add a player
+          </button>
+        ))}
+      {canManage && roster.some((m) => !m.hasJoined) && (
+        <p className="muted small">
+          Add players before they join so you can set up the roster and teams early. They&apos;ll pick their name when they join.
+        </p>
+      )}
+    </>
+  );
+}
+
+function memberMeta(m: RosterMember): string {
+  const handicap = formatHandicap(m.handicap);
+  return [
+    m.role !== "participant" ? roleLabel(m.role) : null,
+    handicap !== null ? `Handicap ${handicap}` : null,
+    m.teamName,
+    m.hasJoined ? null : "Hasn't joined yet",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function AddPlayer({ tournamentId, onDone }: { tournamentId: string; onDone: () => void }) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [handicap, setHandicap] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    const parsed = parseHandicap(handicap);
+    if ("error" in parsed) return setError(parsed.error);
+    setError(null);
+    setLoading(true);
+    const { error } = await createClient()
+      .from("tournament_members")
+      .insert({ tournament_id: tournamentId, display_name: name.trim(), handicap: parsed.value });
+    setLoading(false);
+    if (error) return setError(errorMessage(error));
+    // Keep the form open for the next player.
+    setName("");
+    setHandicap("");
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="card">
+      <span className="card-title">Add a player</span>
+      <div className="row">
+        <label className="grow">
+          Name
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={DISPLAY_NAME_MAX} required autoFocus />
+        </label>
+        <label className="narrow">
+          Handicap
+          <input value={handicap} onChange={(e) => setHandicap(e.target.value)} placeholder="Optional" inputMode="decimal" />
+        </label>
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="button" disabled={loading || !name.trim()}>
+        {loading ? "Adding…" : "Add player"}
+      </button>
+      <button type="button" className="button link" onClick={onDone} disabled={loading}>
+        Done
+      </button>
+    </form>
+  );
+}
+
+function EditMember({ member, onDone }: { member: RosterMember; onDone: () => void }) {
+  const router = useRouter();
+  const [name, setName] = useState(member.display_name);
+  const [handicap, setHandicap] = useState(member.handicap === null ? "" : formatHandicap(member.handicap)!);
+  const [isAdmin, setIsAdmin] = useState(member.role === "admin");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { isSelf } = member;
+  const isOrganizer = member.role === "organizer";
+  // Only people with an account can be Admins; you can't change your own role.
+  const canChangeRole = !isOrganizer && !isSelf && member.hasJoined;
+  // The Organizer's row can't be removed, and you leave rather than remove yourself.
+  const canRemove = !isOrganizer && !isSelf;
+  // Undo a wrong roster pick: frees the spot so the right person can claim it.
+  const canUnlink = !isOrganizer && !isSelf && member.hasJoined;
+
+  async function onSave(event: FormEvent) {
+    event.preventDefault();
+    const parsed = parseHandicap(handicap);
+    if ("error" in parsed) return setError(parsed.error);
+    setError(null);
+    setLoading(true);
+    const { error } = await createClient()
+      .from("tournament_members")
+      .update({
+        display_name: name.trim(),
+        handicap: parsed.value,
+        ...(canChangeRole ? { role: isAdmin ? ("admin" as const) : ("participant" as const) } : {}),
+      })
+      .eq("id", member.id);
+    setLoading(false);
+    if (error) return setError(errorMessage(error));
+    onDone();
+    router.refresh();
+  }
+
+  async function onUnlink() {
+    const question = `Free up ${member.display_name}'s spot?\n\nUse this if the wrong person picked this name. They'll leave the tournament, the name stays on the roster, and they can rejoin with the join code and pick again.`;
+    if (!window.confirm(question)) return;
+    setError(null);
+    setLoading(true);
+    const { error } = await createClient().rpc("unlink_member", { p_member_id: member.id });
+    setLoading(false);
+    if (error) return setError(errorMessage(error));
+    onDone();
+    router.refresh();
+  }
+
+  async function onRemove() {
+    const question =
+      !member.hasJoined
+        ? `Remove ${member.display_name} from the roster?`
+        : `Remove ${member.display_name} from the roster and the tournament?\n\nThey can rejoin with the join code.`;
+    if (!window.confirm(question)) return;
+    setError(null);
+    setLoading(true);
+    const { error } = await createClient().from("tournament_members").delete().eq("id", member.id);
+    setLoading(false);
+    if (error) return setError(errorMessage(error));
+    onDone();
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={onSave}>
+      <div className="row">
+        <label className="grow">
+          Name
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={DISPLAY_NAME_MAX} required autoFocus />
+        </label>
+        <label className="narrow">
+          Handicap
+          <input value={handicap} onChange={(e) => setHandicap(e.target.value)} placeholder="Optional" inputMode="decimal" />
+        </label>
+      </div>
+      {canChangeRole && (
+        <label className="checkbox">
+          <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />
+          Admin: can edit the tournament, roster and teams
+        </label>
+      )}
+      {canUnlink && (
+        <button type="button" className="button link compact align-start" onClick={onUnlink} disabled={loading}>
+          Wrong person? Free up this spot
+        </button>
+      )}
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="button" disabled={loading || !name.trim()}>
+        {loading ? "Saving…" : "Save"}
+      </button>
+      <div className="row space-between">
+        <button type="button" className="button link compact" onClick={onDone} disabled={loading}>
+          Cancel
+        </button>
+        {canRemove && (
+          <button type="button" className="button link compact danger" onClick={onRemove} disabled={loading}>
+            Remove from roster
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

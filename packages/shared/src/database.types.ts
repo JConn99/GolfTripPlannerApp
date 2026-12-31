@@ -201,8 +201,19 @@ export type Database = {
     }
     Functions: {
       join_tournament: {
-        Args: { p_display_name?: string; p_join_code: string }
+        Args: {
+          p_display_name?: string
+          p_join_code: string
+          p_member_id?: string
+        }
         Returns: string
+      }
+      tournament_open_spots: {
+        Args: { p_join_code: string }
+        Returns: {
+          display_name: string
+          member_id: string
+        }[]
       }
       tournament_preview: {
         Args: { p_join_code: string }
@@ -213,6 +224,7 @@ export type Database = {
           start_date: string
         }[]
       }
+      unlink_member: { Args: { p_member_id: string }; Returns: undefined }
     }
     Enums: {
       tournament_role: "organizer" | "admin" | "participant"

@@ -161,6 +161,8 @@ GolfTripPlannerApp/
 - **RLS:** members see only their tournaments and fellow members' profiles; Organizer/Admins edit tournament, teams and members; exactly one Organizer, who can't be demoted or removed; only the Organizer deletes a tournament; guests can't create tournaments; anyone can leave.
 - **Joining:** `rpc('join_tournament', { p_join_code, p_display_name? })` — case-insensitive, idempotent, works for guests. Admins cannot attach other people's accounts directly.
 - **Preview:** `rpc('tournament_preview', { p_join_code })` — callable signed-out; returns only name/dates/location so the app can show "Join <name>?" and reject bad codes before creating a guest account.
+- **Roster spots:** `rpc('tournament_open_spots', { p_join_code })` (callable signed-out) lists unclaimed placeholders (id + name). `join_tournament(..., p_member_id)` claims one; it's race-safe and existing members never claim a second spot. `rpc('unlink_member', { p_member_id })` (Organizer/Admin) turns a claimed spot back into a placeholder. Only participant rows can be claimed; rows without an account can't be Admins, and an Admin whose account is deleted drops to participant.
+- **Handicaps** are stored as numbers from -10 to 54; a "plus" handicap like +2.1 is stored as -2.1 (`parseHandicap` / `formatHandicap` in `packages/shared`).
 - **Types:** generated into `packages/shared/src/database.types.ts`; both Supabase clients are typed with `Database`. Regenerate after every migration.
 - **Workflow:** each migration is a file in `supabase/migrations/<version>_<name>.sql` matching the version recorded in the database.
 - **Not yet built:** claiming a roster placeholder when that person joins; scoring tables (on hold until jrnrc-score.org code is obtained); chat, finances, polls.
@@ -193,7 +195,7 @@ GolfTripPlannerApp/
 - [ ] App name / branding — working name **The Annual** (placeholder, not final; needs trademark clearance). Direction in `docs/BRAND.md`. Avoid "Ryder".
 - [ ] Android support timeline
 - [ ] Whether Admins can create forms/polls or only Organizers
-- [ ] How a joining user claims a roster placeholder (match by name? admin assigns?)
+- [x] How a joining user claims a roster placeholder → **the joiner picks their name** from the open spots after entering the join code ("Are you on the roster?" / "I'm not listed"). Their account links to that row, keeping handicap, team and captain flag. Organizer/Admins can unlink a wrong pick, which turns the spot back into a placeholder. (Decided 2026-12-31)
 
 ---
 
@@ -211,7 +213,8 @@ GolfTripPlannerApp/
 - [x] Database schema — core (profiles, tournaments, teams, members, join codes, RLS)
 - [ ] Database schema — scoring, chat, finances, polls
 - [x] Tournament setup — web: create, view, edit details, delete / leave
-- [ ] Tournament setup — web: roster management (placeholders, admins, handicaps) and teams
+- [x] Tournament setup — web: roster management (add placeholders, edit name/handicap, make Admin, remove) and claiming roster spots on join
+- [ ] Tournament setup — web: teams
 - [ ] Tournament setup — mobile
 
 ---
@@ -240,7 +243,8 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [x] Web sign-in (email code + guest join; session refresh proxy)
 - [ ] Google / Apple sign-in on mobile and web
 - [ ] Guest → full account upgrade (`linkIdentity` / `updateUser`, then refresh session)
-- [ ] Claim a roster placeholder when that person joins (see Open Questions)
+- [x] Claim a roster placeholder when that person joins (web)
+- [ ] Mobile join screens: add the roster picker (`tournament_open_spots` + `join_tournament(p_member_id)`). Until then, mobile joiners always come in as new players
 - [ ] Display-name editing for email users (currently only asked when joining)
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
 - [ ] Styled confirm dialog to replace the browser's `window.confirm` for delete/leave/sign-out (do with the brand palette PR)
@@ -252,10 +256,10 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] **App Store privacy "nutrition label"** matching actual data collection
 - [ ] Age gate / terms acceptance so we don't knowingly collect data from under-13s (COPPA)
 - [ ] **Rotate join code**: Organizer/Admin RPC `rotate_join_code(tournament_id)` (security definer, `is_tournament_admin` check), and only let `join_code` change through it. Today a removed member can rejoin with the old code. Consider a ban flag so `join_tournament` refuses removed users, and hiding `join_code` from Participants at the database level (the UI already hides it)
-- [ ] Rate limiting on `join_tournament` and `tournament_preview` (per IP / per user)
+- [ ] Rate limiting on `join_tournament`, `tournament_preview` and `tournament_open_spots` (one per-IP / per-user limit for all three; open spots shows roster names to anyone with a join code)
 - [ ] Security headers (CSP, frame-ancestors, Referrer-Policy) in `apps/web/next.config.mjs`
-- [ ] Ownerless tournaments: if the Organizer deletes their account, `created_by` goes null and nobody can delete the tournament. Decide: hand it to an Admin, or delete it. Ties into in-app account deletion
-- [ ] Privacy policy should cover tournament notes (free text) and location, and include them in account/tournament deletion
+- [ ] Ownerless tournaments: if the Organizer deletes their account, `created_by` goes null and nobody can delete the tournament. Decide: hand it to an Admin, or delete it. Ties into in-app account deletion. An Organizer row whose account is deleted must never become claimable (guarded today: only participant rows can be claimed; a deleted Admin drops to participant)
+- [ ] Privacy policy should cover tournament notes (free text) and location, and include them in account/tournament deletion. Also disclose that Organizers enter other people's names and handicaps before those people join, and that unclaimed names are shown to anyone with the join code
 - [ ] Security headers on web (CSP, frame-ancestors, Referrer-Policy)
 - [ ] Review `npm audit` findings (3 moderate as of Dec 2026)
 - [ ] Payments: use Stripe/Apple Pay (never store cards); get advice before the app ever holds or moves money between users
