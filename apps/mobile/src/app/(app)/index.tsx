@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { Body, Button, colors, ErrorText, Field, Screen, Title } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -19,6 +19,7 @@ export default function Home() {
   const [joinCode, setJoinCode] = useState('');
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -34,13 +35,28 @@ export default function Home() {
       setError(errorMessage(profile.error ?? memberships.error));
       return;
     }
+    setError(null);
     setDisplayName(profile.data.display_name);
     setTournaments(memberships.data);
   }, [userId]);
 
   useEffect(() => {
     load();
+    // Pick up changes made elsewhere (e.g. a tournament created on the web) when the app comes back to the foreground.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') load();
+    });
+    return () => sub.remove();
   }, [load]);
+
+  async function onRefresh() {
+    setRefreshing(true);
+    try {
+      await load();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   async function onJoin() {
     setError(null);
@@ -69,7 +85,7 @@ export default function Home() {
     }
     Alert.alert(
       'Sign out of guest access?',
-      "Guest access is tied to this device. You'll need the tournament code to join again.",
+      "Guest access is tied to this device. You'll need the join code to join again.",
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
@@ -78,7 +94,7 @@ export default function Home() {
   }
 
   return (
-    <Screen>
+    <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Title>{displayName ? `Hi, ${displayName}` : 'Welcome'}</Title>
       <Body muted>{isGuest ? 'Signed in as a guest' : session?.user.email}</Body>
 
@@ -102,7 +118,7 @@ export default function Home() {
         <Field label="Your name" value={nameInput} onChangeText={setNameInput} placeholder="How the group knows you" maxLength={80} />
       ) : null}
       <Field
-        label="Tournament code"
+        label="Join code"
         value={joinCode}
         onChangeText={(text) => setJoinCode(normalizeJoinCode(text))}
         placeholder="ABC234"

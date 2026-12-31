@@ -29,7 +29,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
-        <Stack.Screen name="join" options={{ headerShown: true, title: 'Join as guest', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="join" />
       </Stack.Protected>
     </Stack>
   );

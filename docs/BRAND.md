@@ -51,7 +51,7 @@
 | Admin | Helper with full access, assigned by the Organizer | Moderator |
 | Participant | A player in the tournament | User, member (in UI) |
 | Guest | A participant without a full account | Anonymous |
-| Join code | The 6-character code to join a tournament | Invite code, PIN |
+| Join code | The 6-character code to join a tournament | Invite code, tournament code, PIN |
 
 | Player | Everyday UI word for someone on the roster ("Add a player") | (Participant is only the role name) |
 | Spot | A roster name nobody has claimed yet ("pick your spot", "Free up this spot"); status line "Hasn't joined yet" | Placeholder (in UI) |
