@@ -243,3 +243,82 @@ textarea:focus-visible {
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
 }
+
+.list-item-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.list-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.button.compact {
+  min-height: 36px;
+  padding: 0 4px;
+  font-size: 15px;
+}
+
+.row > label.grow {
+  flex: 3;
+}
+
+.row > label.narrow {
+  flex: 1;
+  min-width: 96px;
+}
+
+.row.space-between {
+  justify-content: space-between;
+}
+
+label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+  font-size: 15px;
+}
+
+label.checkbox input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stack > h2 {
+  margin-top: 8px;
+}
+
+.list-button {
+  font: inherit;
+  font-size: 17px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 4px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.list-button:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.list-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

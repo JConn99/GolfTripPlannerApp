@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { isUuid, roleLabel } from "@repo/shared";
+import { isUuid } from "@repo/shared";
 import { createClient } from "@/lib/supabase/server";
+import { Roster } from "./roster";
 import { CopyCodeButton, Details, LeaveOrDelete } from "./tournament-client";
 
 export default async function TournamentPage(props: PageProps<"/tournaments/[id]">) {
@@ -20,7 +21,7 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
     supabase.from("tournaments").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("tournament_members")
-      .select("id, user_id, display_name, role, team:teams(name)")
+      .select("id, user_id, display_name, role, handicap, team:teams(name)")
       .eq("tournament_id", id)
       .order("display_name"),
   ]);
@@ -35,8 +36,6 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
   const me = members.find((m) => m.user_id === userId);
   const isOrganizer = me?.role === "organizer";
   const canManage = me?.role === "organizer" || me?.role === "admin";
-  const order = { organizer: 0, admin: 1, participant: 2 } as const;
-  const roster = [...members].sort((a, b) => order[a.role] - order[b.role]);
 
   return (
     <main className="page">
@@ -45,7 +44,18 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
           ← Your tournaments
         </Link>
 
-        <Details tournament={tournament} canEdit={canManage} />
+        {/* Pass only display fields to the browser: the join code goes to Organizer/Admins only. */}
+        <Details
+          tournament={{
+            id: tournament.id,
+            name: tournament.name,
+            description: tournament.description,
+            location: tournament.location,
+            start_date: tournament.start_date,
+            end_date: tournament.end_date,
+          }}
+          canEdit={canManage}
+        />
 
         {canManage && (
           <div className="card">
@@ -56,33 +66,25 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
           </div>
         )}
 
-        <h2>
-          Roster <span className="muted">· {roster.length}</span>
-        </h2>
         {membersResult.error ? (
           <p className="error" role="alert">
             Couldn&apos;t load the roster. Refresh to try again.
           </p>
         ) : (
-          <ul className="list">
-            {roster.map((m) => (
-              <li key={m.id} className="list-item">
-                <span>
-                  {m.display_name}
-                  {m.user_id === userId && <span className="muted"> (you)</span>}
-                </span>
-                <span className="card-meta">
-                  {[
-                    m.role !== "participant" ? roleLabel(m.role) : null,
-                    m.team?.name ?? null,
-                    m.user_id === null ? "Hasn't joined yet" : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Roster
+            tournamentId={tournament.id}
+            canManage={canManage}
+            // No account ids in the browser: just "is this you" and "have they joined".
+            members={members.map((m) => ({
+              id: m.id,
+              display_name: m.display_name,
+              role: m.role,
+              handicap: m.handicap,
+              teamName: m.team?.name ?? null,
+              isSelf: m.user_id === userId,
+              hasJoined: m.user_id !== null,
+            }))}
+          />
         )}
 
         <div className="spacer" />

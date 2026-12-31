@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { errorMessage, formatDateRange, type Tournament } from "@repo/shared";
+import { errorMessage, formatDateRange, type TournamentDetails } from "@repo/shared";
 import { createClient } from "@/lib/supabase/client";
 import { TournamentForm } from "../tournament-form";
 
 /** The tournament's name and details, with an Edit form for the Organizer and Admins. */
-export function Details({ tournament, canEdit }: { tournament: Tournament; canEdit: boolean }) {
+export function Details({ tournament, canEdit }: { tournament: TournamentDetails; canEdit: boolean }) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
