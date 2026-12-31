@@ -84,3 +84,26 @@ export function formatHandicap(value: number | null): string | null {
   const n = Number(value);
   return n < 0 ? `+${Math.abs(n)}` : String(n);
 }
+
+export const TEAM_NAME_MAX = 60;
+export const MAX_TEAMS = 8;
+
+/**
+ * Team color choices (docs/BRAND.md §5 "Team colors"): three brand colors plus
+ * two muted additions. Order matters: new teams take the first unused color,
+ * so the default pair is navy vs burgundy. Each is at least 3:1 on ivory.
+ */
+export const TEAM_COLORS = [
+  { name: 'Midnight navy', hex: '#263448' },
+  { name: 'Burgundy', hex: '#812F35' },
+  { name: 'Clubhouse green', hex: '#173C32' },
+  { name: 'Lake blue', hex: '#3E6E96' },
+  { name: 'Old gold', hex: '#8C6D1F' },
+] as const;
+
+/** Average handicap of the players who have one, to one decimal; null if none do. */
+export function averageHandicap(handicaps: (number | null)[]): number | null {
+  const known = handicaps.filter((h): h is number => h !== null && h !== undefined).map(Number);
+  if (known.length === 0) return null;
+  return Math.round((known.reduce((a, b) => a + b, 0) / known.length) * 10) / 10;
+}

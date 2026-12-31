@@ -162,6 +162,7 @@ GolfTripPlannerApp/
 - **Joining:** `rpc('join_tournament', { p_join_code, p_display_name? })` — case-insensitive, idempotent, works for guests. Admins cannot attach other people's accounts directly.
 - **Preview:** `rpc('tournament_preview', { p_join_code })` — callable signed-out; returns only name/dates/location so the app can show "Join <name>?" and reject bad codes before creating a guest account.
 - **Roster spots:** `rpc('tournament_open_spots', { p_join_code })` (callable signed-out) lists unclaimed placeholders (id + name). `join_tournament(..., p_member_id)` claims one; it's race-safe and existing members never claim a second spot. `rpc('unlink_member', { p_member_id })` (Organizer/Admin) turns a claimed spot back into a placeholder. Only participant rows can be claimed; rows without an account can't be Admins, and an Admin whose account is deleted drops to participant.
+- **Teams:** up to 8 per tournament; colors are hex codes from `TEAM_COLORS` (brand palette) in `packages/shared`. One captain per team (unique index); a member without a team can't be captain (a trigger clears the flag, including when a team is deleted).
 - **Handicaps** are stored as numbers from -10 to 54; a "plus" handicap like +2.1 is stored as -2.1 (`parseHandicap` / `formatHandicap` in `packages/shared`).
 - **Types:** generated into `packages/shared/src/database.types.ts`; both Supabase clients are typed with `Database`. Regenerate after every migration.
 - **Workflow:** each migration is a file in `supabase/migrations/<version>_<name>.sql` matching the version recorded in the database.
@@ -214,7 +215,7 @@ GolfTripPlannerApp/
 - [ ] Database schema — scoring, chat, finances, polls
 - [x] Tournament setup — web: create, view, edit details, delete / leave
 - [x] Tournament setup — web: roster management (add placeholders, edit name/handicap, make Admin, remove) and claiming roster spots on join
-- [ ] Tournament setup — web: teams
+- [x] Tournament setup — web: teams (add/rename/recolor/delete, assign players, one captain per team, average handicap)
 - [ ] Tournament setup — mobile
 
 ---
@@ -247,6 +248,7 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] Mobile join screens: add the roster picker (`tournament_open_spots` + `join_tournament(p_member_id)`). Until then, mobile joiners always come in as new players
 - [ ] Display-name editing for email users (currently only asked when joining)
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
+- [ ] Atomic captain handover: a `set_team_captain(p_member_id)` RPC (security invoker) instead of the UI's two updates, so a failed second write can't leave a team without a captain
 - [ ] Styled confirm dialog to replace the browser's `window.confirm` for delete/leave/sign-out (do with the brand palette PR)
 
 ### Security, privacy & legal (pre-launch — flagged by the `security-privacy` agent's checklist)

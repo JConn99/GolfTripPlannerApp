@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { isUuid } from "@repo/shared";
 import { createClient } from "@/lib/supabase/server";
 import { Roster } from "./roster";
+import { Teams } from "./teams";
 import { CopyCodeButton, Details, LeaveOrDelete } from "./tournament-client";
 
 export default async function TournamentPage(props: PageProps<"/tournaments/[id]">) {
@@ -17,13 +18,14 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
 
   // RLS only returns tournaments the user belongs to, so a missing row means
   // "doesn't exist or not yours"; both get the same not-found page.
-  const [tournamentResult, membersResult] = await Promise.all([
+  const [tournamentResult, membersResult, teamsResult] = await Promise.all([
     supabase.from("tournaments").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("tournament_members")
-      .select("id, user_id, display_name, role, handicap, team:teams(name)")
+      .select("id, user_id, display_name, role, handicap, team_id, is_captain, team:teams(name)")
       .eq("tournament_id", id)
       .order("display_name"),
+    supabase.from("teams").select("id, name, color").eq("tournament_id", id).order("sort_order").order("name"),
   ]);
 
   const tournament = tournamentResult.data;
@@ -33,6 +35,19 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
   }
 
   const members = membersResult.data ?? [];
+  const teams = teamsResult.data ?? [];
+  // No account ids in the browser: just "is this you" and "have they joined".
+  const roster = members.map((m) => ({
+    id: m.id,
+    display_name: m.display_name,
+    role: m.role,
+    handicap: m.handicap,
+    teamId: m.team_id,
+    teamName: m.team?.name ?? null,
+    isCaptain: m.is_captain,
+    isSelf: m.user_id === userId,
+    hasJoined: m.user_id !== null,
+  }));
   const me = members.find((m) => m.user_id === userId);
   const isOrganizer = me?.role === "organizer";
   const canManage = me?.role === "organizer" || me?.role === "admin";
@@ -71,20 +86,10 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
             Couldn&apos;t load the roster. Refresh to try again.
           </p>
         ) : (
-          <Roster
-            tournamentId={tournament.id}
-            canManage={canManage}
-            // No account ids in the browser: just "is this you" and "have they joined".
-            members={members.map((m) => ({
-              id: m.id,
-              display_name: m.display_name,
-              role: m.role,
-              handicap: m.handicap,
-              teamName: m.team?.name ?? null,
-              isSelf: m.user_id === userId,
-              hasJoined: m.user_id !== null,
-            }))}
-          />
+          <>
+            <Teams tournamentId={tournament.id} teams={teams} members={roster} canManage={canManage} />
+            <Roster tournamentId={tournament.id} teams={teams} members={roster} canManage={canManage} />
+          </>
         )}
 
         <div className="spacer" />
