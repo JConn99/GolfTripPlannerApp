@@ -1,0 +1,172 @@
+# Golf Trip Planner App — Project Context
+
+> This document is the source of truth for all product and technical decisions. Update it as decisions are made or change. Any developer or AI agent should be able to read this and have full context to contribute.
+
+---
+
+## 1. What We're Building
+
+An all-in-one platform for informal friend groups who organize annual golf trips and Ryder Cup-style competitions. Think: trip planning, participant management, group communication, financial tracking, and live scoring — all in one place.
+
+**Target user:** Friend groups organizing annual golf trips. Not golf clubs, businesses, or professional tournament organizers.
+
+**Core problem:** One person in the group ends up doing everything — coordinating dates, managing money, organizing teams, communicating updates. This app makes that significantly easier while creating a better experience for everyone attending.
+
+**Key differentiators:**
+- Built for friend groups, not enterprises
+- Simpler, more social, more affordable than competitors (Golf Genius, ForeLeft!, Hoofr)
+- Strong live Ryder Cup-style scoring experience
+- Integrates trip planning, communication, finances, and competition in one place
+
+---
+
+## 2. Product Decisions
+
+### Platforms
+- **Primary:** iOS App Store (React Native + Expo)
+- **Secondary:** Web (Next.js) — primarily for admin-heavy tasks; participants default to mobile
+- Both platforms are in scope from the start
+
+### MVP Feature Priority
+1. Tournament setup + participant management
+2. Live scoring (replicating jrnrc-score.org)
+3. Group communication
+4. Financial management
+5. Trip logistics
+6. Polls and forms
+
+### Authentication
+- **Social login** (Google, Apple) — primary
+- **Email/magic link** — fallback
+- **Guest access** — join via code/link, no account required
+- Progressive identity: guests are nudged to create an account at natural moments
+- Guest-to-account migration must be planned from the start (link historical data)
+
+### Tournaments
+- Multiple tournaments supported per user/group
+- Tournament can be created before all details are known (name, dates, location, etc. are all optional at creation)
+- All tournament details remain editable after creation
+
+### Roles and Permissions
+| Role | Description |
+|---|---|
+| **Organizer** | Creates the tournament. Full access. One per tournament. |
+| **Admin** | Assigned by Organizer. Full access. Multiple allowed. |
+| **Participant** | Can score their own matches, send messages, view trip info. |
+| **Guest** | Same as Participant but no persistent account. |
+
+The only functional difference between Organizer and Admin is who created the tournament.
+
+### Financial Management
+- Admin/Organizer only — participants do not see the financial dashboard
+- Track: who has paid, how much each person owes, money collected, expenses paid, outstanding expenses, overall financial position
+
+### Live Scoring
+- Must replicate the experience at jrnrc-score.org (built by project collaborator)
+- Ryder Cup-style team competition
+- Real-time updates
+- Quick access from phone home screen is a goal (widget or similar)
+- Existing scoring site code is the starting point — reuse as much as possible
+
+### Competition Format
+- Ryder Cup-style, two teams
+- ~32 participants, wide range of handicaps (scratch to 30+)
+- Formats include: two-man scramble, four-ball, alternate shot, singles, gross match play
+- No handicap-based scoring
+- Format should be configurable, not hard-coded
+
+### Communication
+- Group chat
+- Admin announcements
+- Tournament updates and notifications
+- Goal: eliminate need for separate group texts and email threads
+
+### Polls and Forms
+- Availability polls
+- Voting (e.g., team captains)
+- Custom questionnaires
+- Replace current use of Google Forms
+
+---
+
+## 3. Technical Architecture
+
+### Monorepo Structure
+```
+GolfTripPlannerApp/
+├── apps/
+│   ├── web/          ← Next.js 16 + TypeScript (admin + web experience)
+│   └── mobile/       ← Expo (React Native + TypeScript, iOS primary)
+├── packages/
+│   ├── shared/       ← shared types, utilities, constants
+│   ├── ui/           ← shared UI components
+│   ├── eslint-config/
+│   └── typescript-config/
+└── turbo.json
+```
+
+### Tech Stack
+| Layer | Technology |
+|---|---|
+| Mobile | React Native + Expo + TypeScript |
+| Web | Next.js 16 + TypeScript |
+| Backend | Supabase (Postgres, Auth, Realtime, Storage, Edge Functions) |
+| Monorepo | Turborepo |
+| Source control | GitHub |
+| Web hosting | Vercel |
+| Mobile builds | Expo EAS |
+
+### Supabase
+- Preferred backend — one of the developers has prior experience with it
+- Will use: PostgreSQL, Auth, Realtime (for live scoring), Storage, Edge Functions
+- Not yet set up — pending
+
+### Key Data Model Considerations
+- Everything scoped to a tournament (users belong to tournaments, scores belong to tournaments, etc.)
+- Users can belong to multiple tournaments
+- Guest participants need a path to claim their data when they create an account later
+- Roles are per-tournament (a user can be Organizer in one tournament, Participant in another)
+
+---
+
+## 4. Existing Assets
+
+### jrnrc-score.org
+- Live scoring website built by project collaborator
+- Ryder Cup-style scoring: Team A vs Team B, Day 1 and Day 2, Hole View, live leaderboard, admin functionality, highlight alerts
+- This is the source of truth for the scoring feature
+- Code will be brought into the monorepo — review before designing scoring architecture
+- Status: code not yet reviewed
+
+---
+
+## 5. Business Model (TBD)
+
+- Target audience is budget-conscious — no expensive subscriptions
+- Likely model: free for participants, small one-time fee (~$10–$30) paid by the organizer to create a tournament
+- Nothing finalized
+
+---
+
+## 6. Open Questions
+
+- [ ] Supabase project setup
+- [ ] Review jrnrc-score.org code and determine integration approach
+- [ ] Finalize pricing model
+- [ ] App name / branding (trademark concern with "Ryder" — not a priority yet)
+- [ ] Android support timeline
+- [ ] Whether Admins can create forms/polls or only Organizers
+
+---
+
+## 7. What's Been Built
+
+- [x] Turborepo monorepo scaffolded
+- [x] `apps/web` — Next.js 16 + TypeScript (default Turborepo starter)
+- [x] `apps/mobile` — Expo blank TypeScript template
+- [x] `packages/shared` — shared types (UserRole, Tournament)
+- [x] GitHub repo live
+- [ ] Supabase project
+- [ ] Authentication
+- [ ] Database schema
+- [ ] Any actual features
