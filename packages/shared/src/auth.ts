@@ -28,6 +28,14 @@ export function errorMessage(error: unknown): string {
     if (/token has expired or is invalid/i.test(error.message)) return 'That code is wrong or has expired.';
     if (/rate limit/i.test(error.message)) return 'Too many attempts. Wait a minute and try again.';
     if (/invalid join code/i.test(error.message)) return 'No tournament found with that code.';
+    if (/must be signed in/i.test(error.message)) return 'Your session has ended. Sign in again.';
+    if (/tournaments_dates_ordered/.test(error.message)) return 'The end date is before the start date.';
+    if (/failed to fetch|network request failed/i.test(error.message)) return "Couldn't connect. Check your connection and try again.";
+    // Database errors carry a 5-character SQLSTATE code; their raw text describes
+    // the schema, so anything not mapped above gets the generic message.
+    if ('code' in error && typeof error.code === 'string' && /^[0-9A-Z]{5}$/.test(error.code)) {
+      return 'Something went wrong. Please try again.';
+    }
     return error.message;
   }
   return 'Something went wrong. Please try again.';

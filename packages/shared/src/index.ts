@@ -10,6 +10,7 @@ export type {
 } from './database.types';
 export { Constants } from './database.types';
 export * from './auth';
+export * from './tournament';
 
 import type { Enums, Tables } from './database.types';
 

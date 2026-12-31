@@ -127,6 +127,7 @@ GolfTripPlannerApp/
 ### Authentication (web — `apps/web/`)
 - `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts`: refreshes the session on every request with `getClaims()` (verifies the token; never trust `getSession()` on the server), sends signed-out visitors to `/sign-in` and signed-in users away from `/sign-in` and `/join`
 - Pages: `/sign-in` (email code), `/join` (guest: code → preview → name), `/` (server-rendered home: your tournaments, join by code, sign out)
+- Tournament pages: `/tournaments/new` (create; non-guests only), `/tournaments/[id]` (details, join code for Organizer/Admins, roster, edit details, delete for Organizer / leave for others). Writes go through the browser Supabase client and rely on RLS; form validation helpers live in `packages/shared/src/tournament.ts`
 - Same Supabase calls as mobile; shared helpers (`errorMessage`, `normalizeJoinCode`, `formatDateRange`, …) live in `packages/shared/src/auth.ts`
 - `next.config.js` has `transpilePackages: ["@repo/shared"]` (workspace package ships TS source); `@/*` path alias maps to `apps/web/`
 
@@ -209,7 +210,9 @@ GolfTripPlannerApp/
 - [ ] Authentication — Google/Apple; guest → account upgrade
 - [x] Database schema — core (profiles, tournaments, teams, members, join codes, RLS)
 - [ ] Database schema — scoring, chat, finances, polls
-- [ ] Any actual features
+- [x] Tournament setup — web: create, view, edit details, delete / leave
+- [ ] Tournament setup — web: roster management (placeholders, admins, handicaps) and teams
+- [ ] Tournament setup — mobile
 
 ---
 
@@ -224,6 +227,15 @@ Deferred work we've agreed to come back to. Check items off (or delete them) as 
 - [ ] **Apple Developer account** ($99/yr; needed for Sign in with Apple and the App Store)
 - [ ] **Separate production Supabase project** before launch (current one is dev)
 
+### Testing deferred until email sign-in works
+We skipped email delivery for now and are testing as a seeded dev account, **organizer.test@example.com** ("Test Organizer"), created directly in the dev database. Its sign-in codes are issued by hand (ask Claude for a fresh code); they expire after about an hour and work once. Once real email delivery is set up, test:
+- [ ] Email-code sign-in end to end on web and mobile: request code → email arrives with the 6-digit code → enter it → signed in
+- [ ] A brand-new email sign-up: profile auto-created, display name handled
+- [ ] Wrong, expired and re-sent codes show friendly errors; rate limits behave
+- [ ] Everything built while using the seeded account (tournament create/edit, roster, teams) with a real email account
+- [ ] Delete the seeded test account (dev project only; never copy it to production)
+- [ ] Remove the dev-only "I already have a code" button from web sign-in (`apps/web/app/sign-in/page.tsx`; it only shows under `next dev`)
+
 ### Features
 - [x] Web sign-in (email code + guest join; session refresh proxy)
 - [ ] Google / Apple sign-in on mobile and web
@@ -231,6 +243,7 @@ Deferred work we've agreed to come back to. Check items off (or delete them) as 
 - [ ] Claim a roster placeholder when that person joins (see Open Questions)
 - [ ] Display-name editing for email users (currently only asked when joining)
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
+- [ ] Styled confirm dialog to replace the browser's `window.confirm` for delete/leave/sign-out (do with the brand palette PR)
 
 ### Security, privacy & legal (pre-launch — flagged by the `security-privacy` agent's checklist)
 - [ ] **In-app account deletion** (App Store rule 5.1.1(v) for any app with account creation)
@@ -238,6 +251,11 @@ Deferred work we've agreed to come back to. Check items off (or delete them) as 
 - [ ] **Privacy policy + terms of service** (needed for App Store, CCPA/CPRA; lawyer review)
 - [ ] **App Store privacy "nutrition label"** matching actual data collection
 - [ ] Age gate / terms acceptance so we don't knowingly collect data from under-13s (COPPA)
+- [ ] **Rotate join code**: Organizer/Admin RPC `rotate_join_code(tournament_id)` (security definer, `is_tournament_admin` check), and only let `join_code` change through it. Today a removed member can rejoin with the old code. Consider a ban flag so `join_tournament` refuses removed users, and hiding `join_code` from Participants at the database level (the UI already hides it)
+- [ ] Rate limiting on `join_tournament` and `tournament_preview` (per IP / per user)
+- [ ] Security headers (CSP, frame-ancestors, Referrer-Policy) in `apps/web/next.config.mjs`
+- [ ] Ownerless tournaments: if the Organizer deletes their account, `created_by` goes null and nobody can delete the tournament. Decide: hand it to an Admin, or delete it. Ties into in-app account deletion
+- [ ] Privacy policy should cover tournament notes (free text) and location, and include them in account/tournament deletion
 - [ ] Security headers on web (CSP, frame-ancestors, Referrer-Policy)
 - [ ] Review `npm audit` findings (3 moderate as of Dec 2026)
 - [ ] Payments: use Stripe/Apple Pay (never store cards); get advice before the app ever holds or moves money between users
