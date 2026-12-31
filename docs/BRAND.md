@@ -53,7 +53,14 @@
 | Guest | A participant without a full account | Anonymous |
 | Join code | The 6-character code to join a tournament | Invite code, PIN |
 
-*(Current UI follows this table; confirm or change.)* **Open:** if the naming system above is adopted, decide whether "Tournament" becomes "Invitational" in the UI, and how "trip" fits in.
+| Player | Everyday UI word for someone on the roster ("Add a player") | (Participant is only the role name) |
+| Spot | A roster name nobody has claimed yet ("pick your spot", "Free up this spot"); status line "Hasn't joined yet" | Placeholder (in UI) |
+| Team | One side of the competition | Squad, group |
+| Captain | One per team, chosen by the Organizer or an Admin | Leader |
+
+*(Current UI follows this table; confirm or change.)* Player, Spot, Team and Captain were added from brand reviews and match the current UI, but haven't been confirmed by the owner yet.
+- **Open:** role names lowercase in sentences ("ask your organizer") and capitalized only as labels/badges? The UI does this today.
+- **Open (humor):** the example team name "e.g. The Hackers" was flagged as the right kind of light, self-deprecating golf humor (aimed at your own team or golf, never at a person). Use it as the reference when the humor rule is written. **Open:** if the naming system above is adopted, decide whether "Tournament" becomes "Invitational" in the UI, and how "trip" fits in.
 
 ## 5. Visual identity
 

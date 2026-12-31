@@ -54,6 +54,18 @@ export default function SignIn() {
           />
           <ErrorText>{error}</ErrorText>
           <Button title="Email me a code" onPress={onSendCode} loading={loading} disabled={!EMAIL_PATTERN.test(email.trim())} />
+          {/* Dev only: email delivery isn't set up yet, so codes for the seeded test account are issued by hand. */}
+          {__DEV__ && (
+            <Button
+              title="I already have a code (dev only)"
+              variant="link"
+              disabled={!EMAIL_PATTERN.test(email.trim())}
+              onPress={() => {
+                setCodeSent(true);
+                setError(null);
+              }}
+            />
+          )}
         </>
       ) : (
         <>
