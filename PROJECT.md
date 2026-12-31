@@ -177,16 +177,11 @@ GolfTripPlannerApp/
 
 ## 6. Open Questions
 
-- [x] Supabase project setup
 - [ ] Review jrnrc-score.org code and determine integration approach
 - [ ] Finalize pricing model
 - [ ] App name / branding (trademark concern with "Ryder" — not a priority yet)
 - [ ] Android support timeline
 - [ ] Whether Admins can create forms/polls or only Organizers
-- [x] Enable *Anonymous sign-ins* in Supabase Auth
-- [ ] Enable *Manual linking* (needed for guest → Google/Apple upgrade)
-- [ ] Set up custom SMTP (e.g. Resend) + add `{{ .Token }}` to email templates
-- [ ] Google OAuth client + Apple Developer account for social login
 - [ ] How a joining user claims a roster placeholder (match by name? admin assigns?)
 
 ---
@@ -204,3 +199,29 @@ GolfTripPlannerApp/
 - [x] Database schema — core (profiles, tournaments, teams, members, join codes, RLS)
 - [ ] Database schema — scoring, chat, finances, polls
 - [ ] Any actual features
+
+---
+
+## 8. Backlog
+
+Deferred work we've agreed to come back to. Check items off (or delete them) as they're done; add new ones as they come up.
+
+### Setup / accounts (needs the project owner)
+- [ ] **Email sign-in delivery** — skipped for now; the app's email-code flow is built but emails can't carry the code yet. Supabase's built-in sender only delivers to team members and can't edit templates on this project. Fix (free): connect custom SMTP — Gmail SMTP for dev (app password, ~500/day), Resend + own domain before launch — then add `{{ .Token }}` to the *Magic link* and *Confirm sign up* templates. No code changes needed.
+- [ ] **Manual linking** — enable in Supabase Auth (needed to upgrade a guest to Google/Apple)
+- [ ] **Google OAuth client** — create in Google Cloud, add to Supabase
+- [ ] **Apple Developer account** ($99/yr; needed for Sign in with Apple and the App Store)
+- [ ] **Separate production Supabase project** before launch (current one is dev)
+
+### Features
+- [ ] Web sign-in (email code + guest join; session refresh proxy)
+- [ ] Google / Apple sign-in on mobile and web
+- [ ] Guest → full account upgrade (`linkIdentity` / `updateUser`, then refresh session)
+- [ ] Claim a roster placeholder when that person joins (see Open Questions)
+- [ ] Display-name editing for email users (currently only asked when joining)
+- [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
+
+### Tech debt / hardening
+- [ ] Mobile linting: `eslint-config-expo` crashes on the repo-wide TypeScript 7, so mobile has no lint step
+- [ ] Anonymous sign-in abuse protection (CAPTCHA/Turnstile) and periodic cleanup of stale anonymous users
+- [ ] Run the mobile app on a simulator/device as part of checks (no Xcode on the main dev machine yet)
