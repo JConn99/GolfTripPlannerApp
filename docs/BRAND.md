@@ -70,6 +70,8 @@
   | Saddle brown | `#9A7651` | Accent for decoration only. 3.2:1 on ivory, so only for large text (18pt+) or non-text details |
   | Muted stone | `#A8A18F` | Borders/dividers only. 2.0:1 on ivory, never for text |
 
+  **Team colors** (team stripes and badges; `TEAM_COLORS` in `packages/shared/src/tournament.ts`), in default order: Midnight navy `#263448`, Burgundy `#812F35`, Clubhouse green `#173C32`, Lake blue `#3E6E96`, Old gold `#8C6D1F`. New teams take the first unused color, so two-team events default to navy vs burgundy. Every team color must be at least 3:1 against the background. Saddle brown isn't a team color: it's too close to the gold.
+
   *Current placeholder in code (not yet migrated):* primary green `#1f6f43` (hover `#16532f`), text `#1a1a1a`, muted `#6b6b6b`, border `#d6d6d6`, danger `#b3261e`, surface `#f4f6f4` — defined in `apps/web/app/globals.css` and `apps/mobile/src/components/ui.tsx`. Still to decide: hover/pressed shades, a readable muted-text gray, and an error red that isn't confused with burgundy.
 - **Typography (Direction):** a traditional serif for the brand name, headings and editorial moments; a clean modern sans-serif for the interface, navigation and data (scores, tables). Specific typefaces TBD. *Current:* Geist (web), system font (mobile).
 - **Imagery / illustration style:** TBD. Think invitations, scorecards, travel.

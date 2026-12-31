@@ -29,6 +29,9 @@ export function errorMessage(error: unknown): string {
     if (/rate limit/i.test(error.message)) return 'Too many attempts. Wait a minute and try again.';
     if (/invalid join code/i.test(error.message)) return 'No tournament found with that code.';
     if (/roster spot is no longer available/i.test(error.message)) return 'Someone just took that spot. Pick another name, or join with your own.';
+    if (/at most 8 teams/i.test(error.message)) return 'A tournament can have up to 8 teams.';
+    if (/teams_tournament_id_name_key/.test(error.message)) return 'There\'s already a team with that name.';
+    if (/one_captain_per_team/.test(error.message)) return 'That team already has a captain. Refresh and try again.';
     if (/must be signed in/i.test(error.message)) return 'Your session has ended. Sign in again.';
     if (/tournaments_dates_ordered/.test(error.message)) return 'The end date is before the start date.';
     if (/failed to fetch|network request failed/i.test(error.message)) return "Couldn't connect. Check your connection and try again.";

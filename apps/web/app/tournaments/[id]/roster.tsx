@@ -11,6 +11,7 @@ import {
   type TournamentRole,
 } from "@repo/shared";
 import { createClient } from "@/lib/supabase/client";
+import type { TeamInfo } from "./teams";
 
 export type RosterMember = {
   id: string;
@@ -19,7 +20,9 @@ export type RosterMember = {
   display_name: string;
   role: TournamentRole;
   handicap: number | null;
+  teamId: string | null;
   teamName: string | null;
+  isCaptain: boolean;
 };
 
 const ROLE_ORDER = { organizer: 0, admin: 1, participant: 2 } as const;
@@ -28,10 +31,12 @@ const ROLE_ORDER = { organizer: 0, admin: 1, participant: 2 } as const;
 export function Roster({
   tournamentId,
   members,
+  teams,
   canManage,
 }: {
   tournamentId: string;
   members: RosterMember[];
+  teams: TeamInfo[];
   canManage: boolean;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -49,7 +54,7 @@ export function Roster({
         {roster.map((m) =>
           editingId === m.id ? (
             <li key={m.id} className="list-item">
-              <EditMember member={m} onDone={() => setEditingId(null)} />
+              <EditMember member={m} teams={teams} members={members} onDone={() => setEditingId(null)} />
             </li>
           ) : (
             <li key={m.id} className="list-item list-item-row">
@@ -106,7 +111,7 @@ function memberMeta(m: RosterMember): string {
   return [
     m.role !== "participant" ? roleLabel(m.role) : null,
     handicap !== null ? `Handicap ${handicap}` : null,
-    m.teamName,
+    m.teamName ? (m.isCaptain ? `${m.teamName} captain` : m.teamName) : null,
     m.hasJoined ? null : "Hasn't joined yet",
   ]
     .filter(Boolean)
@@ -161,11 +166,24 @@ function AddPlayer({ tournamentId, onDone }: { tournamentId: string; onDone: () 
   );
 }
 
-function EditMember({ member, onDone }: { member: RosterMember; onDone: () => void }) {
+function EditMember({
+  member,
+  teams,
+  members,
+  onDone,
+}: {
+  member: RosterMember;
+  teams: TeamInfo[];
+  members: RosterMember[];
+  onDone: () => void;
+}) {
   const router = useRouter();
   const [name, setName] = useState(member.display_name);
   const [handicap, setHandicap] = useState(member.handicap === null ? "" : formatHandicap(member.handicap)!);
   const [isAdmin, setIsAdmin] = useState(member.role === "admin");
+  const [teamId, setTeamId] = useState(member.teamId ?? "");
+  const [isCaptain, setIsCaptain] = useState(member.isCaptain);
+  const currentCaptain = teamId ? members.find((m) => m.teamId === teamId && m.isCaptain && m.id !== member.id) : undefined;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -184,11 +202,23 @@ function EditMember({ member, onDone }: { member: RosterMember; onDone: () => vo
     if ("error" in parsed) return setError(parsed.error);
     setError(null);
     setLoading(true);
-    const { error } = await createClient()
+    const supabase = createClient();
+    const captain = Boolean(teamId) && isCaptain;
+    // One captain per team: hand the armband over from the current captain first.
+    if (captain && currentCaptain) {
+      const { error } = await supabase.from("tournament_members").update({ is_captain: false }).eq("id", currentCaptain.id);
+      if (error) {
+        setLoading(false);
+        return setError(errorMessage(error));
+      }
+    }
+    const { error } = await supabase
       .from("tournament_members")
       .update({
         display_name: name.trim(),
         handicap: parsed.value,
+        team_id: teamId || null,
+        is_captain: captain,
         ...(canChangeRole ? { role: isAdmin ? ("admin" as const) : ("participant" as const) } : {}),
       })
       .eq("id", member.id);
@@ -237,6 +267,31 @@ function EditMember({ member, onDone }: { member: RosterMember; onDone: () => vo
           <input value={handicap} onChange={(e) => setHandicap(e.target.value)} placeholder="Optional" inputMode="decimal" />
         </label>
       </div>
+      {teams.length > 0 && (
+        <label>
+          Team
+          <select
+            value={teamId}
+            onChange={(e) => {
+              setTeamId(e.target.value);
+              if (e.target.value !== member.teamId) setIsCaptain(false);
+            }}
+          >
+            <option value="">No team</option>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {teamId && (
+        <label className="checkbox">
+          <input type="checkbox" checked={isCaptain} onChange={(e) => setIsCaptain(e.target.checked)} />
+          {currentCaptain ? `Team captain (replaces ${currentCaptain.display_name})` : "Team captain"}
+        </label>
+      )}
       {canChangeRole && (
         <label className="checkbox">
           <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />
