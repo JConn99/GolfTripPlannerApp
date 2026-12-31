@@ -1,8 +1,15 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Body, Button, ErrorText, Field, Screen, Title } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { formatDateRange, JOIN_CODE_LENGTH, normalizeJoinCode } from '@repo/shared';
+
+// No stack header (it didn't render reliably in Expo Go), so the screen has its own way back.
+function backToSignIn() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/sign-in');
+}
 
 type Preview = { name: string; start_date: string | null; end_date: string | null; location: string | null };
 
@@ -47,10 +54,10 @@ export default function JoinAsGuest() {
   if (!preview) {
     return (
       <Screen>
-        <Title>Enter your code</Title>
-        <Body muted>Your organizer can find the 6-character code in the tournament settings.</Body>
+        <Title>Enter your join code</Title>
+        <Body muted>Your organizer can find the 6-character join code on the tournament page.</Body>
         <Field
-          label="Tournament code"
+          label="Join code"
           value={joinCode}
           onChangeText={(text) => setJoinCode(normalizeJoinCode(text))}
           placeholder="ABC234"
@@ -61,6 +68,7 @@ export default function JoinAsGuest() {
         />
         <ErrorText>{error}</ErrorText>
         <Button title="Continue" onPress={onLookUp} loading={loading} disabled={joinCode.length !== JOIN_CODE_LENGTH} />
+        <Button title="Back to sign in" variant="link" onPress={backToSignIn} />
       </Screen>
     );
   }

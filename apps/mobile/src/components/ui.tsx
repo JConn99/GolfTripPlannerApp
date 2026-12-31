@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -23,11 +24,22 @@ export const colors = {
   surface: '#f4f6f4',
 };
 
-export function Screen({ children }: PropsWithChildren) {
+/** Pass onRefresh to enable pull-to-refresh. */
+export function Screen({
+  children,
+  refreshing = false,
+  onRefresh,
+}: PropsWithChildren<{ refreshing?: boolean; onRefresh?: () => void }>) {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.screen}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined
+          }
+        >
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -114,7 +126,7 @@ const styles = StyleSheet.create({
   button: { borderRadius: 10, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
   primary: { backgroundColor: colors.green },
   secondary: { borderWidth: 1, borderColor: colors.green },
-  link: { minHeight: 40, paddingVertical: 8 },
+  link: { minHeight: 44, paddingVertical: 8 },
   pressed: { opacity: 0.8 },
   inactive: { opacity: 0.5 },
   buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },

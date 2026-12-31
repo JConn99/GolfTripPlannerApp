@@ -95,7 +95,7 @@ export default function SignIn() {
         </>
       )}
 
-      <Body muted>Got a code from your organizer?</Body>
+      <Body muted>Got a join code from your organizer?</Body>
       <Button title="Join as a guest" variant="secondary" onPress={() => router.push('/join')} />
     </Screen>
   );
