@@ -3,6 +3,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Body, Button, colors, ErrorText, Field, Screen, Title } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
+import { JOIN_CODE_LENGTH, normalizeJoinCode } from '@repo/shared';
 
 type MyTournament = {
   role: 'organizer' | 'admin' | 'participant';
@@ -51,7 +52,7 @@ export default function Home() {
         if (profileError) throw profileError;
       }
       const { error: joinError } = await supabase.rpc('join_tournament', { p_join_code: joinCode, p_display_name: name });
-      if (joinError) throw /invalid join code/i.test(joinError.message) ? new Error('No tournament found with that code.') : joinError;
+      if (joinError) throw joinError;
       setJoinCode('');
       await load();
     } catch (e) {
@@ -103,7 +104,7 @@ export default function Home() {
       <Field
         label="Tournament code"
         value={joinCode}
-        onChangeText={(text) => setJoinCode(text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+        onChangeText={(text) => setJoinCode(normalizeJoinCode(text))}
         placeholder="ABC234"
         autoCapitalize="characters"
         autoCorrect={false}
@@ -113,7 +114,7 @@ export default function Home() {
         title="Join"
         onPress={onJoin}
         loading={joining}
-        disabled={joinCode.length !== 6 || (!displayName && !nameInput.trim())}
+        disabled={joinCode.length !== JOIN_CODE_LENGTH || (!displayName && !nameInput.trim())}
       />
 
       <View style={styles.spacer} />

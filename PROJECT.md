@@ -123,7 +123,12 @@ GolfTripPlannerApp/
 - **Email:** 6-digit code (`signInWithOtp` → `verifyOtp`), no deep links needed
 - **Guest:** code → preview → name → `signInAnonymously` (name stored as `full_name`) → `join_tournament`; a failed join signs the guest back out
 - **Blocked on setup:** email codes need **custom SMTP** (free-plan projects created after Jun 3 2026 can't edit templates on the built-in sender, and it only delivers to team members). Then add `{{ .Token }}` to the *Magic link* and *Confirm sign up* templates. Google/Apple need provider credentials.
-- Web sign-in not built yet
+
+### Authentication (web — `apps/web/`)
+- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts`: refreshes the session on every request with `getClaims()` (verifies the token; never trust `getSession()` on the server), sends signed-out visitors to `/sign-in` and signed-in users away from `/sign-in` and `/join`
+- Pages: `/sign-in` (email code), `/join` (guest: code → preview → name), `/` (server-rendered home: your tournaments, join by code, sign out)
+- Same Supabase calls as mobile; shared helpers (`errorMessage`, `normalizeJoinCode`, `formatDateRange`, …) live in `packages/shared/src/auth.ts`
+- `next.config.js` has `transpilePackages: ["@repo/shared"]` (workspace package ships TS source); `@/*` path alias maps to `apps/web/`
 
 ### Supabase
 - Preferred backend — one of the developers has prior experience with it
@@ -195,7 +200,8 @@ GolfTripPlannerApp/
 - [x] GitHub repo live
 - [x] Supabase project created and wired into web + mobile clients
 - [x] Authentication — mobile: email code + guest join (Expo Router, protected routes)
-- [ ] Authentication — web; Google/Apple; guest → account upgrade
+- [x] Authentication — web: email code + guest join (proxy session refresh, server-rendered home)
+- [ ] Authentication — Google/Apple; guest → account upgrade
 - [x] Database schema — core (profiles, tournaments, teams, members, join codes, RLS)
 - [ ] Database schema — scoring, chat, finances, polls
 - [ ] Any actual features
@@ -214,7 +220,7 @@ Deferred work we've agreed to come back to. Check items off (or delete them) as 
 - [ ] **Separate production Supabase project** before launch (current one is dev)
 
 ### Features
-- [ ] Web sign-in (email code + guest join; session refresh proxy)
+- [x] Web sign-in (email code + guest join; session refresh proxy)
 - [ ] Google / Apple sign-in on mobile and web
 - [ ] Guest → full account upgrade (`linkIdentity` / `updateUser`, then refresh session)
 - [ ] Claim a roster placeholder when that person joins (see Open Questions)

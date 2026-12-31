@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { Body, Button, ErrorText, Field, Screen, Title } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_PATTERN, normalizeEmailCode } from '@repo/shared';
 
 export default function SignIn() {
   const { sendEmailCode, verifyEmailCode } = useAuth();
@@ -62,7 +61,7 @@ export default function SignIn() {
           <Field
             label="Code"
             value={code}
-            onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, 6))}
+            onChangeText={(text) => setCode(normalizeEmailCode(text))}
             placeholder="123456"
             keyboardType="number-pad"
             autoComplete="one-time-code"
