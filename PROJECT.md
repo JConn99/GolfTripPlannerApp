@@ -2,6 +2,19 @@
 
 > This document is the source of truth for all product and technical decisions. Update it as decisions are made or change. Any developer or AI agent should be able to read this and have full context to contribute.
 
+## Where we are (updated 2026-12-31)
+
+- **Working name:** The Annual (placeholder; see `docs/BRAND.md`). The UI still says "Golf Trip Planner" until the brand-styling PR.
+- **Web:** tournament setup is complete: create/edit/delete a tournament, roster (players added before they join, handicaps, Admins), claiming a roster spot when joining, and teams with captains.
+- **Mobile (iOS app):** only sign-in (email code + guest join), a home screen listing your tournaments, and join by code. **None of the tournament setup screens exist on mobile yet**, and mobile joiners can't claim roster spots.
+- **Open branch:** `mobile-tournament-setup`, with one uncommitted change: a dev-only "I already have a code" button on mobile sign-in (same as web), so the seeded test account can sign in on a phone.
+- **Next up (options, roughly in recommended order):**
+  1. Brand styling on web: The Annual's palette, typography and name; styled confirm dialog. Small, and easier before more screens exist.
+  2. Mobile tournament setup: tournament page, create/edit, roster, claiming spots on join, teams (mirror the web; reuse `packages/shared` helpers).
+  3. Email delivery setup (owner task, ~10 min in Supabase; unblocks real sign-ins and the deferred-testing list in the Backlog).
+  4. Next MVP feature: group chat or finances (scoring is on hold, see Open Questions).
+- **How we work:** build on a branch → run the review gates (CLAUDE.md) → fix findings → owner approves → commit, push, open PR → owner merges on GitHub → `git checkout main && git pull`.
+
 ---
 
 ## 1. What We're Building
@@ -122,14 +135,24 @@ GolfTripPlannerApp/
 - `src/lib/auth.tsx` — `AuthProvider` / `useAuth()`: session, `isGuest`, email code sign-in, guest join, sign-out
 - **Email:** 6-digit code (`signInWithOtp` → `verifyOtp`), no deep links needed
 - **Guest:** code → preview → name → `signInAnonymously` (name stored as `full_name`) → `join_tournament`; a failed join signs the guest back out
+- Dev-only "I already have a code" button on `sign-in` (only in `__DEV__` builds) for the seeded test account
 - **Blocked on setup:** email codes need **custom SMTP** (free-plan projects created after Jun 3 2026 can't edit templates on the built-in sender, and it only delivers to team members). Then add `{{ .Token }}` to the *Magic link* and *Confirm sign up* templates. Google/Apple need provider credentials.
 
 ### Authentication (web — `apps/web/`)
 - `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts`: refreshes the session on every request with `getClaims()` (verifies the token; never trust `getSession()` on the server), sends signed-out visitors to `/sign-in` and signed-in users away from `/sign-in` and `/join`
 - Pages: `/sign-in` (email code), `/join` (guest: code → preview → name), `/` (server-rendered home: your tournaments, join by code, sign out)
-- Tournament pages: `/tournaments/new` (create; non-guests only), `/tournaments/[id]` (details, join code for Organizer/Admins, roster, edit details, delete for Organizer / leave for others). Writes go through the browser Supabase client and rely on RLS; form validation helpers live in `packages/shared/src/tournament.ts`
+- Tournament pages: `/tournaments/new` (create; non-guests only), `/tournaments/[id]` (details, join code for Organizer/Admins, Teams section, Roster, edit details, delete for Organizer / leave for others). Components: `tournament-client.tsx` (details, copy code, leave/delete), `roster.tsx` (add/edit/remove players, team + captain assignment, free up a claimed spot), `teams.tsx` (team cards and team form). Writes go through the browser Supabase client and rely on RLS; helpers (validation, handicaps, team colors, role labels) live in `packages/shared/src/tournament.ts`
+- Join flows (`/join` for guests, `join-form.tsx` on home) show the "Are you on the roster?" picker (`spot-picker.tsx`) when the tournament has unclaimed spots
+- The tournament page passes only display fields to client components: no join code for Participants, no account ids (`isSelf` / `hasJoined` booleans instead)
 - Same Supabase calls as mobile; shared helpers (`errorMessage`, `normalizeJoinCode`, `formatDateRange`, …) live in `packages/shared/src/auth.ts`
 - `next.config.js` has `transpilePackages: ["@repo/shared"]` (workspace package ships TS source); `@/*` path alias maps to `apps/web/`
+
+### Running & testing locally
+- **Web:** `cd apps/web && npm run dev` → http://localhost:3000. Checks: `npm run check-types` and `npm run lint` in `apps/web`.
+- **Mobile on an iPhone (Expo Go):** install Expo Go from the App Store; phone and Mac on the same Wi-Fi; `cd apps/mobile && npx expo start` (or `--tunnel` if the QR code won't connect); scan the QR code with the iPhone camera. Type check: `npx tsc --noEmit -p .` in `apps/mobile` (mobile has no lint step, see Backlog). There's no Xcode on the main dev machine, so no local iOS simulator; the Expo Claude Code plugin's `eas-simulator` skill (cloud simulator, needs an Expo account) is an alternative.
+- **Signing in while email delivery is off:** use the seeded dev account **organizer.test@example.com**. On the sign-in screen enter that email, tap/click **"I already have a code (dev only)"**, and enter a code issued by hand in the database (ask Claude; single use, ~1 hour). Codes are issued by hashing the code into `auth.users.recovery_token` + `auth.one_time_tokens` (there's no admin/secret key on the dev machine).
+- **Testing approach so far:** Python scripts sign in as the test account and as throwaway anonymous guests, call the database API directly (exercising RLS and RPCs as those users) and fetch the web pages with the session cookie to check what each role sees. Scripts live in the session scratchpad, not the repo; clean up test tournaments and anonymous users afterwards so the dev database stays empty apart from the test account.
+- **Database changes:** apply with the Supabase MCP `apply_migration`, then save the same SQL to `supabase/migrations/<version>_<name>.sql` using the version `list_migrations` reports, and regenerate `packages/shared/src/database.types.ts` (Supabase MCP `generate_typescript_types`).
 
 ### Agents & review gates
 - `.claude/agents/security-privacy.md` — security/privacy/legal reviewer; runs before every code PR (see CLAUDE.md "Review gates")
@@ -238,7 +261,7 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] Wrong, expired and re-sent codes show friendly errors; rate limits behave
 - [ ] Everything built while using the seeded account (tournament create/edit, roster, teams) with a real email account
 - [ ] Delete the seeded test account (dev project only; never copy it to production)
-- [ ] Remove the dev-only "I already have a code" button from web sign-in (`apps/web/app/sign-in/page.tsx`; it only shows under `next dev`)
+- [ ] Remove the dev-only "I already have a code" buttons from sign-in: web (`apps/web/app/sign-in/page.tsx`, only under `next dev`) and mobile (`apps/mobile/src/app/sign-in.tsx`, only in `__DEV__` builds)
 
 ### Features
 - [x] Web sign-in (email code + guest join; session refresh proxy)
@@ -269,4 +292,6 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 ### Tech debt / hardening
 - [ ] Mobile linting: `eslint-config-expo` crashes on the repo-wide TypeScript 7, so mobile has no lint step
 - [ ] Anonymous sign-in abuse protection (CAPTCHA/Turnstile) and periodic cleanup of stale anonymous users
-- [ ] Run the mobile app on a simulator/device as part of checks (no Xcode on the main dev machine yet)
+- [ ] Run the mobile app on a simulator/device as part of checks (no Xcode on the main dev machine yet; Expo Go on an iPhone works for manual testing)
+- [ ] `next dev` writes `apps/web/AGENTS.md` and `apps/web/CLAUDE.md` (Next.js agent notes). They've been left untracked; decide whether to commit them (Next's own advice) or add them to `.gitignore`
+- [ ] Automated tests: the API/page checks run so far are throwaway scripts. Turn them into a repeatable test suite (e.g. against a Supabase branch or local stack) before the app grows much more
