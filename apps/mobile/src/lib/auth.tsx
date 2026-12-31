@@ -95,12 +95,4 @@ export function AuthProvider({ children }: PropsWithChildren) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** Turn a Supabase/unknown error into a message fit for the user. */
-export function errorMessage(error: unknown): string {
-  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-    if (/token has expired or is invalid/i.test(error.message)) return 'That code is wrong or has expired.';
-    if (/rate limit/i.test(error.message)) return 'Too many attempts. Wait a minute and try again.';
-    return error.message;
-  }
-  return 'Something went wrong. Please try again.';
-}
+export { errorMessage } from '@repo/shared';

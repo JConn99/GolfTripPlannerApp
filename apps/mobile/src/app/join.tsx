@@ -2,15 +2,9 @@ import { useState } from 'react';
 import { Body, Button, ErrorText, Field, Screen, Title } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
+import { formatDateRange, JOIN_CODE_LENGTH, normalizeJoinCode } from '@repo/shared';
 
 type Preview = { name: string; start_date: string | null; end_date: string | null; location: string | null };
-
-function formatDates(start: string | null, end: string | null) {
-  if (!start) return null;
-  const fmt = (d: string) =>
-    new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  return end && end !== start ? `${fmt(start)} – ${fmt(end)}` : fmt(start);
-}
 
 export default function JoinAsGuest() {
   const { joinAsGuest } = useAuth();
@@ -58,7 +52,7 @@ export default function JoinAsGuest() {
         <Field
           label="Tournament code"
           value={joinCode}
-          onChangeText={(text) => setJoinCode(text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+          onChangeText={(text) => setJoinCode(normalizeJoinCode(text))}
           placeholder="ABC234"
           autoCapitalize="characters"
           autoCorrect={false}
@@ -66,12 +60,12 @@ export default function JoinAsGuest() {
           onSubmitEditing={onLookUp}
         />
         <ErrorText>{error}</ErrorText>
-        <Button title="Continue" onPress={onLookUp} loading={loading} disabled={joinCode.length !== 6} />
+        <Button title="Continue" onPress={onLookUp} loading={loading} disabled={joinCode.length !== JOIN_CODE_LENGTH} />
       </Screen>
     );
   }
 
-  const details = [formatDates(preview.start_date, preview.end_date), preview.location].filter(Boolean).join(' · ');
+  const details = [formatDateRange(preview.start_date, preview.end_date), preview.location].filter(Boolean).join(' · ');
 
   return (
     <Screen>

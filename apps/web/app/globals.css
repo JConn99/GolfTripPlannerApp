@@ -1,13 +1,18 @@
 :root {
+  --green: #1f6f43;
+  --green-dark: #16532f;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --border: #d6d6d6;
+  --danger: #b3261e;
   --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f4f6f4;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html,
@@ -17,34 +22,150 @@ body {
 }
 
 body {
-  color: var(--foreground);
+  color: var(--text);
   background: var(--background);
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1.45;
 }
 
 a {
-  color: inherit;
+  color: var(--green);
+}
+
+/* Layout */
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 48px 20px;
+}
+
+.panel {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 18px;
+  margin-top: 20px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 15px;
+}
+
+/* Forms */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input {
+  font: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+/* Buttons */
+.button {
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
 }
 
-.imgDark {
-  display: none;
+.button:hover:not(:disabled) {
+  background: var(--green-dark);
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
-  }
+.button.secondary {
+  background: transparent;
+  color: var(--green);
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.button.link {
+  background: none;
+  border: none;
+  color: var(--green);
+  min-height: 40px;
+}
+
+.button.link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.card-meta {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.spacer {
+  flex-grow: 1;
+  min-height: 24px;
 }

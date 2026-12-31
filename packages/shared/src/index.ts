@@ -9,6 +9,7 @@ export type {
   Enums,
 } from './database.types';
 export { Constants } from './database.types';
+export * from './auth';
 
 import type { Enums, Tables } from './database.types';
 
