@@ -35,6 +35,26 @@ export function formatDateRange(start: string | null, end: string | null): strin
   return end && end !== start ? `${fmt(start)} – ${fmt(end)}` : fmt(start);
 }
 
+/**
+ * A same-site path to redirect to, or the fallback. Parses first and compares origins, because prefix checks
+ * alone miss tricks like "/%09/evil.com" (the URL parser drops the tab and it becomes //evil.com).
+ * requestUrl is the full URL of the current request (it supplies the origin).
+ */
+export function safeRedirectPath(next: string | null, requestUrl: string, fallback: string): string {
+  if (!next) return fallback;
+  try {
+    const origin = new URL(requestUrl).origin;
+    const url = new URL(next, requestUrl);
+    if (url.origin !== origin) return fallback;
+    // "/.//evil.com" resolves to the same-origin path "//evil.com", which a later redirect would treat as
+    // another site. Never hand back a path starting with two slashes (or a backslash).
+    if (/^\/[\/\\]/.test(url.pathname)) return fallback;
+    return url.pathname + url.search;
+  } catch {
+    return fallback;
+  }
+}
+
 /** Turn a Supabase/unknown error into a message fit for the user. */
 export function errorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
