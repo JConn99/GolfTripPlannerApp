@@ -174,11 +174,33 @@ GolfTripPlannerApp/
 - **New sign-ups in dev** work (*Confirm email* is off). If it's turned back on, sign-up shows "Check your email" and, until SMTP exists, no email arrives. Delete throwaway test users afterwards so the dev database only holds the test account.
 - **Automated tests (CI):** `.github/workflows/ci.yml` runs on every PR and on pushes to `main`:
   - **checks:** Expo route typegen (`npm run typegen -w mobile`), `turbo run check-types lint test`, and the web production build
+  - **e2e:** `supabase start` runs a throwaway local Supabase (database + Auth + API), the web app is built against it, and Playwright (`apps/web/e2e/`) clicks through the landing page, sign-up / log-in / log-out, creating a trip, roster, teams and captains, guest join with roster-spot claiming, the confirm dialog, and guest restrictions. Failed runs upload the Playwright report and traces as an artifact
   - **database:** `supabase db start` applies every migration in `supabase/migrations/` to a throwaway local Postgres 17, then `supabase test db` runs the pgTAP tests in `supabase/tests/database/` (who can see/change what: RLS, `join_tournament` / `unlink_member` / preview / open spots, guard triggers). Nothing touches the dev project
-- **Running tests locally:** `npm test` (Vitest unit tests in `packages/shared/src/*.test.ts`); `npx turbo run check-types lint test` for everything CI's first job does. Database tests locally need Docker running: `npx supabase db start && npx supabase test db`. `supabase/config.jsonc` is the local stack's config (created by `supabase init`; not used by the hosted project)
+- **Running tests locally:** `npm test` (Vitest unit tests in `packages/shared/src/*.test.ts`); `npx turbo run check-types lint test` for everything CI's first job does. Database tests locally need Docker running: `npx supabase db start && npx supabase test db`. Browser tests locally (never against the hosted dev project: they create accounts and trips; two guards refuse to run if the env or the build points at a hosted Supabase): `npx supabase start`, then build with the local values **on the command line** (don't edit `.env.local`): `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key from npx supabase status> npm run build -w web`, then run the tests the same way: `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 npm run test:e2e -w web`. Rebuild normally (`npm run build -w web`) before using the web app against the dev project again. `supabase/config.jsonc` is the local stack's config (created by `supabase init`; not used by the hosted project)
 - **Writing tests:** new shared helpers get Vitest tests next to them; every migration that changes RLS, RPCs or triggers gets matching pgTAP tests (log in as a fake user by setting `request.jwt.claims` and `set local role authenticated`, see `permissions.test.sql`)
 - **Manual checks beyond CI:** one-off scripts against the dev project (sign in as the test account or throwaway guests) still help for auth flows CI can't cover yet; clean up throwaway users afterwards so the dev database only holds the test account.
 - **Database changes:** apply with the Supabase MCP `apply_migration`, then save the same SQL to `supabase/migrations/<version>_<name>.sql` using the version `list_migrations` reports, and regenerate `packages/shared/src/database.types.ts` (Supabase MCP `generate_typescript_types`).
+
+### Costs (checked 2027-01-01)
+Everything in use today is free. Re-check this table whenever a service or plan is added.
+
+| Service | Cost now | Notes / limits |
+|---|---|---|
+| GitHub (repo, PRs, ruleset "Protect Main") | Free | The repo is **public**. Rulesets are free only on public repos; making the repo private on the free plan would switch the ruleset off |
+| GitHub Actions (CI) | Free | Unlimited minutes for public repos (a private repo on the free plan gets 2,000 min/month) |
+| Test tooling (Vitest, pgTAP, Supabase CLI local stack, Playwright) | Free | Open source; the test database runs in Docker on GitHub's runners, not on Supabase |
+| Supabase dev project (`rpdliltsxmmuleziwxwe`) | Free plan | 500 MB database, 50k monthly active users; a free project pauses after ~1 week of no activity (unpause in the dashboard) |
+| Expo Go (phone testing) | Free | |
+| Fonts: Libre Caslon Text, Inter, JetBrains Mono | Free | Open licenses (OFL); a licenses/credits screen is in the Backlog |
+
+**Expected later costs (only when we choose to take that step):**
+- Apple Developer Program — $99/yr (App Store, TestFlight, Sign in with Apple)
+- Domain name — ~$10–20/yr
+- Web hosting (Vercel) — free Hobby tier to start; Pro ($20/mo per member) if commercial use or limits require it
+- Email sending — Gmail SMTP free for dev; Resend free tier, then paid by volume
+- Expo EAS builds/updates — free tier; paid plans for more builds
+- Supabase — likely Pro (~$25/mo) for the separate production project (no pausing, backups, leaked-password protection)
+- Google Cloud OAuth client — free
 
 ### Agents & review gates
 - `.claude/agents/security-privacy.md` — security/privacy/legal reviewer; runs before every code PR (see CLAUDE.md "Review gates")
@@ -346,8 +368,9 @@ We skipped email delivery for now and test with a seeded dev account, **organize
 - [ ] Run the mobile app on a simulator/device as part of checks (no Xcode on the main dev machine yet; Expo Go on an iPhone works for manual testing)
 - [x] `apps/web/AGENTS.md` and `apps/web/CLAUDE.md` (Next.js agent notes written by `next dev`): committed (decided 2027-01-01). `next dev` may rewrite them after Next upgrades; commit those changes too. Keep `experimental.agentFeedback` off (it would send reports to Vercel)
 - [x] Automated tests, part 1: CI with type checks, lint, web build, Vitest unit tests and pgTAP database permission tests
-- [ ] Automated tests, part 2: Playwright browser tests for the web flows (create account, create trip, roster, teams, guest join) against the local Supabase stack
+- [x] Automated tests, part 2: Playwright browser tests for the web flows against the local Supabase stack
+- [ ] More browser tests as features land (forgot password once email exists, leave/delete trip, free up a spot, guest → account)
 - [ ] Mobile lint and tests (lint blocked on the TypeScript 7 issue above); mobile UI tests later (e.g. Maestro)
-- [ ] Require the CI checks to pass before merging (GitHub branch protection on `main`, owner setting)
+- [x] Require the CI checks to pass before merging: ruleset "Protect Main" on `main` (PR required, 0 approvals, both CI checks required, no force pushes/deletion). Set up 2027-01-01
 - [ ] Pin GitHub Actions to commit SHAs (version in a comment) and add Dependabot for `github-actions` and npm. Keep the CI workflow secret-free and never use `pull_request_target`
 - [ ] Keep `supabase/config.jsonc` (local test stack) Auth settings in step with the hosted project; never `supabase config push` from it (see `supabase/README.md`)
