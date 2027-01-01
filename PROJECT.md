@@ -145,6 +145,7 @@ GolfTripPlannerApp/
 - `src/lib/auth.tsx` — `AuthProvider` / `useAuth()`: session, `isGuest`, `signUp` (name → `full_name` → profile display name; returns `needsConfirmation` when there's no session), `signIn` (`signInWithPassword`), `resetPassword` (`resetPasswordForEmail`; the link opens the web reset page), `upgradeGuest`, guest join, sign-out
 - **Guest → account:** `(app)/create-account.tsx` (home shows a "Keep your trips" card to guests): `updateUser({ email })` → `updateUser({ password })` → `refreshSession()`; same user id, so trips and roster spots carry over. Needs email confirmation off; if the email already has an account, the guest is told to log in (their guest trips don't move over, see Backlog)
 - `PasswordField` (Show/Hide, iOS password autofill hints) in `src/components/ui.tsx`
+- **Look:** "traditional golf, modern tech" (BRAND.md §5): deep green welcome screen (`Screen dark`, `BodyOnDark`, `light`/`ghost`/`linkLight` buttons), ivory invitation-style trip header with a join-code strip, invitation-style `Eyebrow` labels (serif capitals after a fine rule), JetBrains Mono for numbers only (`Mono`, `Field mono`), roles as serif-capital `Tag`s, a circled `CaptainMark`, scorecard-style team cards (ruled rows, HCP column). Tokens `colors.deep/gold/onDeep…` and `fonts.mono` in `ui.tsx`, fonts loaded in `app/_layout.tsx`
 - **Guest:** code → preview → name → `signInAnonymously` (name stored as `full_name`) → `join_tournament`; a failed join signs the guest back out
 - Guest join (`join.tsx`) and home join both show the roster picker (`src/components/spot-picker.tsx`) when the tournament has unclaimed spots; `joinAsGuest(code, name, memberId?)` claims one
 
@@ -328,6 +329,7 @@ We skipped email delivery for now and test with a seeded dev account, **organize
 - [x] **Rename "tournament" → "trip" in the UI** (web + mobile copy)
 - [ ] Optional: rename "tournament" → "trip" in code, routes (`/tournaments/...` shows in web URLs) and the database. Until then, UI "trip" = code `tournament`
 - [x] **Marketing website + web app under `/app`** (see Platforms)
+- [ ] Web app pages (`/app`): bring them in line with the mobile app's look (invitation-style trip header with the join-code strip, roster marks and circled C, scorecard-style team cards); radii already 6px
 - [ ] Marketing site follow-ups: real app screenshots once the iPhone app is further along; App Store button when listed; pricing section once decided; Open Graph image for link previews
 - [ ] Privacy policy and terms links in the marketing site footer before launch (App Store, CCPA)
 - [ ] Blog on the website (decide tooling: Markdown files in the repo vs a CMS)
@@ -371,6 +373,6 @@ We skipped email delivery for now and test with a seeded dev account, **organize
 - [x] Automated tests, part 2: Playwright browser tests for the web flows against the local Supabase stack
 - [ ] More browser tests as features land (forgot password once email exists, leave/delete trip, free up a spot, guest → account)
 - [ ] Mobile lint and tests (lint blocked on the TypeScript 7 issue above); mobile UI tests later (e.g. Maestro)
-- [x] Require the CI checks to pass before merging: ruleset "Protect Main" on `main` (PR required, 0 approvals, both CI checks required, no force pushes/deletion). Set up 2027-01-01
+- [x] Require the CI checks to pass before merging: ruleset "Protect Main" on `main` (PR required, 0 approvals, all three CI checks required — type checks/lint/tests/build, database permission tests, browser tests — no force pushes/deletion; repository admins can bypass). Set up 2027-01-01
 - [ ] Pin GitHub Actions to commit SHAs (version in a comment) and add Dependabot for `github-actions` and npm. Keep the CI workflow secret-free and never use `pull_request_target`
 - [ ] Keep `supabase/config.jsonc` (local test stack) Auth settings in step with the hosted project; never `supabase config push` from it (see `supabase/README.md`)

@@ -28,14 +28,6 @@
   border-radius: 8px;
 }
 
-.mono {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 .muted {
   color: var(--muted);
 }
@@ -103,7 +95,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-weight: 600;
   font-size: 15px;
   text-decoration: none;
@@ -183,10 +175,24 @@
 
 .eyebrow,
 .eyebrowDark {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+/* A short hairline before the label, like a rule on an invitation. */
+.eyebrow::before,
+.eyebrowDark::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
 }
 
 .eyebrow {
@@ -232,15 +238,11 @@
   margin: 0;
   background: rgb(247 243 234 / 0.06);
   border: 1px solid var(--line-dark);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 20px;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
-}
-
-.board .mono {
-  color: var(--ivory-dim);
 }
 
 .boardHead {
@@ -249,26 +251,22 @@
   align-items: center;
 }
 
-.preview {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono), ui-monospace, monospace;
+.boardLabel {
+  font-family: var(--font-heading);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--ivory);
-  border: 1px solid var(--line-dark);
-  border-radius: 999px;
-  padding: 4px 10px;
+  color: var(--ivory-dim);
 }
 
-.liveDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--gold); /* steady, not pulsing: it's a preview, not live */
+.preview {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--gold);
 }
+
+
 
 .totals {
   display: grid;
@@ -283,7 +281,7 @@
   grid-template-rows: auto auto;
   column-gap: 12px;
   background: rgb(247 243 234 / 0.05);
-  border-radius: 12px;
+  border-radius: 3px;
   padding: 12px 14px;
 }
 
@@ -294,7 +292,8 @@
 }
 
 .teamName {
-  font-size: 14px;
+  font-family: var(--font-heading);
+  font-size: 15px;
   color: var(--ivory-dim);
 }
 
@@ -315,7 +314,7 @@
 
 .match {
   display: grid;
-  grid-template-columns: 76px 1fr auto;
+  grid-template-columns: 92px 1fr auto;
   align-items: center;
   gap: 12px;
   padding: 11px 0;
@@ -324,9 +323,10 @@
 }
 
 .matchFormat {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-heading);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
   text-transform: uppercase;
   color: var(--ivory-dim);
 }
@@ -344,8 +344,9 @@
 }
 
 .vs {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 13px;
 }
 
 .matchStatus {
@@ -353,7 +354,7 @@
   font-size: 12px;
   color: var(--ivory);
   border: 1px solid var(--line-dark);
-  border-radius: 6px;
+  border-radius: 2px;
   padding: 4px 8px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -411,7 +412,7 @@
 
 .before,
 .after {
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 28px;
 }
 
@@ -430,7 +431,7 @@
 
 .before li::before {
   content: "×";
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-heading);
   margin-right: 10px;
   color: var(--danger);
 }
@@ -442,9 +443,10 @@
 
 .compareLabel,
 .compareLabelDark {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-heading);
   font-size: 12px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
 
 .compareLabel {
@@ -485,18 +487,32 @@
 
 .step {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 80px 1fr;
   gap: 16px;
   padding: 20px 0;
   border-top: 1px solid var(--border);
 }
 
 .stepNum {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   color: var(--primary);
-  padding-top: 3px;
+}
+
+.stepHole {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stepFigure {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  line-height: 1;
 }
 
 /* Phone mockup */
@@ -517,52 +533,117 @@
   gap: 6px;
   background: var(--background);
   border-radius: 34px;
-  padding: 40px 20px 28px;
+  padding: 36px 16px 24px;
   min-height: 520px;
 }
 
-.phoneWordmark {
+/* The app's trip header: a printed invitation on ivory (no dark box). */
+.phoneHero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.phoneEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: 8px;
   letter-spacing: 0.2em;
-  color: var(--primary);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.phoneEyebrow::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
 }
 
 .phoneTitle {
   font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 22px;
+  font-size: 21px;
+  line-height: 1.15;
   color: var(--primary);
-  line-height: 1.2;
 }
 
 .phoneMeta {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
 }
 
+.phoneMono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--text);
+}
+
+.phoneCode {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.phoneCodeLabel {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.phoneCodeValue {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 17px;
+  letter-spacing: 0.18em;
+}
+
+.phoneShare {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
 .phoneHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 15px;
   color: var(--primary);
-  margin-top: 18px;
+  margin-top: 16px;
+  padding-bottom: 4px;
+}
+
+.phoneCount {
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .phoneRow {
-  display: grid;
-  grid-template-columns: 10px 1fr;
-  column-gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 
-.phoneDot {
-  grid-row: 1 / 3;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-top: 4px;
+.phoneRowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .phoneName {
@@ -571,8 +652,45 @@
 }
 
 .phoneRowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
   font-size: 11px;
   color: var(--muted);
+}
+
+.phoneRole {
+  font-family: var(--font-heading);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+/* The circled C, like a scorecard's birdie circle. */
+.phoneCaptain {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 8px;
+  color: var(--primary);
+}
+
+.phonePending {
+  font-family: var(--font-heading);
+  font-style: italic;
+}
+
+.phoneHcp {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--text);
 }
 
 /* Features */
@@ -586,7 +704,8 @@
 
 .feature {
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-top: 3px double var(--border);
+  border-radius: 4px;
   padding: 22px;
   background: rgb(255 253 248 / 0.6);
   transition: border-color 0.15s ease, transform 0.15s ease;
@@ -605,26 +724,41 @@
   margin-bottom: 20px;
 }
 
-.tagLive,
-.tagSoon {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+.featureLabel {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
   text-transform: uppercase;
-  border-radius: 999px;
-  padding: 3px 8px;
+  color: var(--muted);
+}
+
+.featureNo {
+  color: var(--primary);
+}
+
+.statusLive,
+.statusSoon {
+  font-family: var(--font-heading);
+  font-size: 14px;
   white-space: nowrap;
 }
 
-.tagLive {
-  background: var(--primary);
-  color: var(--ivory);
+.statusLive {
+  color: var(--primary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 11px;
 }
 
-.tagSoon {
-  border: 1px solid var(--input-border);
+.statusSoon {
+  font-style: italic;
   color: var(--muted);
 }
+
+
+
+
 
 /* FAQ */
 .faq {
@@ -651,9 +785,9 @@
 }
 
 .faqNum {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--muted);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  color: var(--primary);
 }
 
 .faqQ {
@@ -730,7 +864,11 @@
   padding: 32px 24px;
 }
 
-.footer .mono {
+.footerNote {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--ivory-dim);
 }
 

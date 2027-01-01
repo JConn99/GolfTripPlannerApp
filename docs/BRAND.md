@@ -60,7 +60,7 @@
 | Create an account | Making a new account (headings and entry points; the submit button may say "Create account") | Sign up, register |
 
 | Player | Everyday UI word for someone on the roster ("Add a player") | (Participant is only the role name) |
-| Spot | A roster name nobody has claimed yet ("pick your spot", "Free up this spot"); status line "Hasn't joined yet" | Placeholder (in UI) |
+| Spot | A roster name nobody has claimed yet ("pick your spot", "Free up this spot"); status line "Hasn't joined yet" (set in italic on the roster) | Placeholder (in UI) |
 | Team | One side of the competition | Squad, group |
 | Captain | One per team, chosen by the Organizer or an Admin | Leader |
 
@@ -71,7 +71,7 @@
 ## 5. Visual identity
 
 - **Logo (Direction):** a strong, elegant wordmark, plus a secondary monogram or crest. Subtle golf or travel references at most. **No golf ball and flag.** Must work on merchandise, tournament materials and screens.
-- **Text logo for now (decided 2027-01-01):** "The Annual" set in the heading serif (Libre Caslon Text, regular): large on the mobile welcome screen; small caps-style (uppercase, wide letter spacing) above the title on web log-in, create-account and join pages and on the app home. On the website it sits in the nav. Replace it when the real wordmark exists.
+- **Text logo for now (decided 2027-01-01):** "The Annual" set in the heading serif (Libre Caslon Text, regular): small (uppercase, wide letter spacing) in ivory at the top of the deep green mobile welcome screen; small caps-style (uppercase, wide letter spacing) above the title on web log-in, create-account and join pages and on the app home. On the website it sits in the nav. Replace it when the real wordmark exists.
 - **App icon:** TBD (likely the monogram/crest)
 - **Colors:** muted, traditional, sophisticated. No bright golf greens or generic sports-app colors. Tech comes from structure and type, not from neon or SaaS gradients.
 
@@ -100,28 +100,48 @@
   | Input border | `#857D6C` | Form control outlines (3.7:1 / 3.1:1, meets the 3:1 rule for controls); inputs are filled `#FFFDF8` |
   | Divider | `#A8A18F` | Muted stone: dividers only |
   | Danger | `#B3261E` | Errors and destructive buttons (5.9:1 / 5.0:1): a brighter red, so it isn't confused with the burgundy accent; pressed `#8F1E18`; text on it white |
+  | Corner radius | `6px` | Buttons, inputs, chips and cards on web and app (the confirm dialog and deep green header panels 8px; score boxes 2px). Printed, not bubbly |
 - **Typography (decided 2027-01-01):** three faces, each with one job. All free Google Fonts (`next/font/google` on web, `@expo-google-fonts/*` + `expo-font` on mobile).
-  - **Libre Caslon Text** — the heritage voice: the brand name, headings, editorial moments. *Regular* for large display headlines (website hero and section titles); *bold* for app headings. Green on light backgrounds, ivory on deep green.
+  - **Libre Caslon Text** — the heritage voice: the brand name, headings, editorial moments. *Regular* for large display headlines (website hero and section titles, the app's welcome headline and trip name — any display title 28pt+); *bold* for app section headings. Green on light backgrounds, ivory on deep green.
   - **Inter** — the interface: body text, buttons, navigation, forms.
-  - **JetBrains Mono** — the tech voice: small uppercase labels, scores, stats, codes and status pills. Seasoning, never paragraphs. Web today; the app adopts it when it gets data-heavy screens (see "The look").
+  - **JetBrains Mono** — numbers only: scores, points, handicaps, join codes (and dates on the trip header). Never labels, words or paragraphs. **One named exception:** match-play status strings are the score itself, so "2 up thru 13", "AS thru 9" and "3&2" are set in mono (on marketing surfaces, prefer "All square" over "AS" in prose). Web via `next/font/google`; mobile via `@expo-google-fonts/jetbrains-mono` (regular and medium).
 - **Imagery / illustration style:** show the product, not stock golfers: app screens and device mockups, scoreboards, scorecards, invitations. No stock photography of people golfing, no clip-art golf icons. Photography style for later campaigns: TBD (travel, the group, the course at golden hour).
 - **The look: traditional golf, modern tech (decided 2027-01-01).** Set by the marketing site (`apps/web/app/page.tsx`, `apps/web/app/_landing/`), which is the reference implementation.
   - **The heritage half:** the palette above, Libre Caslon headlines, warm ivory, generous space, restraint, and golf's own language (holes, sessions, four-ball, "thru 11", captains, the cup).
-  - **The tech half:** monospace labels and numbers, clear structure (grids, numbered lists, precise alignment), glass panels on deep green, live-feeling data, and subtle purposeful motion.
+  - **The tech half:** precision, not code styling. Clear structure (grids, ruled rows, numbered lists, exact alignment), glass panels on deep green, live-feeling data, subtle purposeful motion, and monospace **for numbers only**.
+  - **Revised 2027-01-01 (owner: it looked "a little Claude-ish", the pills stood out):** the modern side should feel like a *printed scorecard and tournament board*, not a developer tool. No pill badges, no `//` code labels, no zero-padded counts; words are set in serif capitals or italic, numbers in mono.
   - **Signature moves** (use them; they make it ours):
-    - Monospace eyebrow labels in golf vocabulary: `// THE PROBLEM`, `HOLE 01`, `SATURDAY · SESSION 3`, `01 · ROSTER`
-    - The **scoreboard** as the hero motif: team match play, mono scores, team color bars, "2 up thru 13"
+    - **Invitation labels:** letter-spaced Libre Caslon capitals after a short fine rule (`—— THE PROBLEM`, `—— FOR THE GROUP THAT GOES EVERY YEAR`); gold on deep green, muted on ivory
+    - **Scorecard numbering:** a small-caps "HOLE" over a serif numeral for steps; "Nº 1" for features; "1." for FAQs
+    - The **scoreboard** as the hero motif: team match play, serif labels and team names, mono scores in **square-cornered** boxes like a hand-operated tournament board, team color bars, "2 up thru 13"
     - **Deep green sections** with a faint grid and a soft gold glow; frosted-glass panels on top
-    - **Numbered** steps, features and FAQs (`01`, `02`…)
-    - Small mono **status pills** that tell the truth: *Available*, *Coming soon*, *Preview*
+    - **Printed cards:** small corner radii (2–8px), fine rules, a double rule across the top of feature cards
+    - **Truthful status in type, not pills:** *Available* in green serif capitals, *Coming soon* / *Preview* in serif italic
+    - **Roster marks:** roles in green serif capitals (ORGANIZER, ADMIN), captain as a circled **C** (like a scorecard's birdie circle), "*Hasn't joined yet*" in muted serif italic; handicaps in a right-aligned mono column under a small-caps "HCP" header
     - Two-sentence problem headlines: "The trip lives in six group chats. The details live nowhere."
   - **Motion:** slow, purposeful and tied to data (a score updating, a match finishing). No bouncing, no parallax for its own sake. Everything stops for *prefers-reduced-motion*.
-  - **Never:** purple/blue SaaS gradients, neon, glowing "AI" effects, terminal or code cosplay beyond labels, stock golfer photos, golf ball and flag icons, or anything claiming a feature is live when it isn't.
+  - **Never:** purple/blue SaaS gradients, neon, glowing "AI" effects, pill badges, `//` or other code/terminal styling, zero-padded counts, stock golfer photos, golf ball and flag icons, or anything claiming a feature is live when it isn't.
   - **Where it applies:**
     - **Website:** fully, as built.
-    - **App:** stays clubhouse-first (ivory, serif headings, Inter). Tech accents come in where data lives: *Direction* for the next app styling pass — join codes, handicaps, scores and stats in JetBrains Mono, and live scoring / leaderboards built on the website's scoreboard look (deep green, team color bars, mono scores).
+    - **App (decided 2027-01-01):** clubhouse-first (ivory pages, serif headings, Inter), with tech accents where the data lives:
+      - the **welcome screen** is the app's hero: deep green, small ivory wordmark, gold invitation label, large ivory serif headline, ivory buttons
+      - the **trip header** is a printed invitation on the ivory page, **no box** (owner, 2027-01-01: a dark green card "really stands out and doesn't flow"): muted invitation label ("THE TRIP · ORGANIZER"), the trip name large in green Libre Caslon, then the dates in mono and the location in plain text on separate lines; for the organizer and admins a **ticket-stub strip** between fine rules with a small "JOIN CODE" label, the code in large mono and a "Share" link
+      - **deep green is for moments, not everyday screens:** the welcome screen now, the live scoreboard later
+      - **JetBrains Mono for numbers only:** join codes (shown and typed), handicaps, dates in the trip header
+      - **roster rows:** role in serif capitals, circled **C** for captain, team name, "*Hasn't joined yet*" in italic, handicap right-aligned in mono
+      - **team cards:** italic summary ("4 players · average handicap 11.2") over a mini scorecard: ruled rows, "PLAYER / HCP" small-caps header, mono handicap column
+      - the home screen's trip cards show the role in serif capitals (Participant included, as a "your role" hint) and "*Join code* ABC234"
+      - live scoring and leaderboards, when built, use the website's scoreboard look (deep green, team color bars, mono scores)
     - **Marketing and merch:** the heritage half leads (wordmark, crest, palette); mono labels as a secondary detail.
   - **Focus rings:** clubhouse green on light backgrounds, gold on deep green.
+  - **Button outlines on deep green** use ivory at 45% (~3:1, like every other control); the fainter 16% line is for dividers only.
+  - **Accessibility of the tech voice (web + app):**
+    - Capitalized labels are *styled* uppercase (CSS `text-transform` / RN `textTransform`), not typed in capitals, so screen readers read words, not letters. This applies to everything a screen reader can reach (decorative, `aria-hidden` illustrations are exempt).
+    - "Nº" is visual only: screen readers get "Number 1".
+    - Short visible action labels ("Share", "Edit") are fine when the context makes them clear, but always carry a full accessible name ("Share join code", "Edit Mike D.").
+    - Decorative rules and `·` separators are hidden from or softened for screen readers (the app reads " · " as a pause).
+    - Abbreviations (**HCP** column header, the circled **C**) are allowed **only as table headers and marks**, never in sentences, onboarding or marketing copy, and always get a spelled-out accessible label ("handicap 12.4", "captain").
+    - Minimum size for small-caps labels and marks: **11–12px/pt**, and they scale with the user's text size (cap extreme scaling so rows don't break).
 - **Dark mode:** not now (decided 2027-01-01): light mode only. Backlog item in PROJECT.md.
 
 ## 6. Marketing

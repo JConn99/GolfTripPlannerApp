@@ -14,16 +14,18 @@ import {
   Body,
   Button,
   Card,
-  CardMeta,
-  CardTitle,
   colors,
+  Eyebrow,
   fonts,
   ErrorText,
   Heading,
   ListRow,
   Loading,
+  Mono,
   Screen,
   Small,
+  CaptainMark,
+  Tag,
   Title,
 } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
@@ -60,17 +62,46 @@ export default function TournamentScreen() {
 
   const { tournament, members, teams, me, isOrganizer, canManage } = data;
   const dates = formatDateRange(tournament.start_date, tournament.end_date);
-  const details = [dates, tournament.location].filter(Boolean).join(' · ');
+  const hasDetails = Boolean(dates || tournament.location);
   const unassigned = members.filter((m) => !m.teamId).length;
   const roster = sortRoster(members);
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <BackLink title="Your trips" />
-      <Title>{tournament.name}</Title>
-      {details ? <Body muted>{details}</Body> : null}
-      {tournament.description ? <Body>{tournament.description}</Body> : null}
-      {canManage && !details ? <Small>No dates or location yet.</Small> : null}
+      {/* Trip header: a printed invitation on the ivory page (BRAND.md §5 "The look"). Deep green is kept for
+          the welcome screen and, later, the live scoreboard. */}
+      <View style={styles.invite}>
+        <Eyebrow>{me ? `The trip · ${roleLabel(me.role)}` : 'The trip'}</Eyebrow>
+        <Text style={styles.tripName} accessibilityRole="header">
+          {tournament.name}
+        </Text>
+        {dates ? <Mono style={styles.tripDates}>{dates}</Mono> : null}
+        {tournament.location ? <Text style={styles.tripPlace}>{tournament.location}</Text> : null}
+        {canManage && !hasDetails ? <Small>No dates or location yet.</Small> : null}
+        {tournament.description ? <Body>{tournament.description}</Body> : null}
+      </View>
+      {canManage ? (
+        // Ticket-stub strip between fine rules: the code stands out in ink, not in a dark box.
+        <View style={styles.codeStrip}>
+          <View style={styles.flex}>
+            <Text style={styles.codeLabel} maxFontSizeMultiplier={1.6}>
+              Join code
+            </Text>
+            <Text style={styles.joinCode} maxFontSizeMultiplier={1.4} selectable accessibilityLabel={`Join code ${tournament.join_code.split('').join(' ')}`}>
+              {tournament.join_code}
+            </Text>
+          </View>
+          <Button
+            title="Share"
+            accessibilityLabel="Share join code"
+            variant="link"
+            onPress={() =>
+              Share.share({ message: `Join ${tournament.name} on The Annual. Your join code: ${tournament.join_code}` }).catch(() => {})
+            }
+          />
+        </View>
+      ) : null}
       {canManage ? (
         <Button
           title="Edit details"
@@ -79,23 +110,6 @@ export default function TournamentScreen() {
         />
       ) : null}
       <ErrorText>{error}</ErrorText>
-
-      {canManage ? (
-        <Card>
-          <CardMeta>Join code</CardMeta>
-          <Text style={styles.joinCode} selectable accessibilityLabel={`Join code ${tournament.join_code.split('').join(' ')}`}>
-            {tournament.join_code}
-          </Text>
-          <CardMeta>Share it with the group so they can join.</CardMeta>
-          <Button
-            title="Share join code"
-            variant="link"
-            onPress={() =>
-              Share.share({ message: `Join ${tournament.name} on The Annual. Your join code: ${tournament.join_code}` }).catch(() => {})
-            }
-          />
-        </Card>
-      ) : null}
 
       {/* Teams */}
       {teams.length > 0 || canManage ? <Heading>Teams</Heading> : null}
@@ -140,7 +154,8 @@ export default function TournamentScreen() {
                 {m.isSelf ? <Text style={styles.muted}> (you)</Text> : null}
               </>
             }
-            meta={memberMeta(m)}
+            meta={<MemberMeta m={m} />}
+            trailing={<HandicapCell value={m.handicap} />}
             actionLabel={canManage ? 'Edit' : undefined}
             actionAccessibilityLabel={`Edit ${m.display_name}`}
             onAction={() =>
@@ -168,20 +183,31 @@ export default function TournamentScreen() {
   );
 }
 
-function memberMeta(m: RosterMember): string {
-  const handicap = formatHandicap(m.handicap);
-  return [
-    m.role !== 'participant' ? roleLabel(m.role) : null,
-    handicap !== null ? `Handicap ${handicap}` : null,
-    m.teamName ? (m.isCaptain ? `${m.teamName} captain` : m.teamName) : null,
-    m.hasJoined ? null : "Hasn't joined yet",
-  ]
-    .filter(Boolean)
-    .join(' · ');
+/** Printed-roster style: role in serif capitals, circled C for captain, team, then status in italic. */
+function MemberMeta({ m }: { m: RosterMember }) {
+  if (m.role === 'participant' && !m.isCaptain && m.hasJoined && !m.teamName) return null;
+  return (
+    <View style={styles.metaRow}>
+      {m.role !== 'participant' ? <Tag label={roleLabel(m.role)} /> : null}
+      {m.isCaptain ? <CaptainMark /> : null}
+      {m.teamName ? <Text style={styles.metaText}>{m.teamName}</Text> : null}
+      {m.hasJoined ? null : <Tag label="Hasn't joined yet" tone="status" />}
+    </View>
+  );
+}
+
+/** The handicap, right-aligned in its own column like a scorecard. */
+function HandicapCell({ value }: { value: number | null }) {
+  const handicap = formatHandicap(value);
+  if (handicap === null) return null;
+  return (
+    <Mono style={styles.hcpCell} accessibilityLabel={`handicap ${handicap}`}>
+      {handicap}
+    </Mono>
+  );
 }
 
 function TeamCard({ team, players, onEdit }: { team: TeamInfo; players: RosterMember[]; onEdit?: () => void }) {
-  const captain = players.find((p) => p.isCaptain);
   const average = formatHandicap(averageHandicap(players.map((p) => p.handicap)));
   const sorted = [...players].sort(
     (a, b) => Number(b.isCaptain) - Number(a.isCaptain) || a.display_name.localeCompare(b.display_name),
@@ -189,22 +215,32 @@ function TeamCard({ team, players, onEdit }: { team: TeamInfo; players: RosterMe
   return (
     <Card accent={team.color}>
       <ListRow divider={false} title={<Text style={styles.cardTitle}>{team.name}</Text>} actionLabel={onEdit ? 'Edit' : undefined} actionAccessibilityLabel={`Edit ${team.name}`} onAction={onEdit} />
-      <CardMeta>
-        {[
-          players.length === 1 ? '1 player' : `${players.length} players`,
-          captain ? `Captain ${captain.display_name}` : null,
-          average !== null ? `Avg. handicap ${average}` : null,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </CardMeta>
-      {sorted.map((p) => (
-        <Text key={p.id} style={styles.player}>
-          {p.display_name}
-          {p.isCaptain ? <Text style={styles.muted}> (captain)</Text> : null}
-          {p.handicap !== null ? <Text style={styles.muted}> · {formatHandicap(p.handicap)}</Text> : null}
-        </Text>
-      ))}
+      <Text style={styles.teamStats}>
+        {players.length === 1 ? '1 player' : `${players.length} players`}
+        {average !== null ? ` · average handicap ${average}` : ''}
+      </Text>
+      {/* A little scorecard: ruled rows, player on the left, handicap in a right-hand column. */}
+      {sorted.length > 0 ? (
+        <View style={styles.scorecard}>
+          <View style={styles.scorecardHead} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text style={styles.scorecardLabel}>Player</Text>
+            <Text style={styles.scorecardLabel}>Hcp</Text>
+          </View>
+          {sorted.map((p) => (
+            <View
+              key={p.id}
+              style={styles.scorecardRow}
+              accessible
+              accessibilityLabel={`${p.display_name}${p.isCaptain ? ', captain' : ''}${p.handicap !== null ? `, handicap ${formatHandicap(p.handicap)}` : ''}`}>
+              <View style={styles.scorecardName}>
+                <Text style={styles.player}>{p.display_name}</Text>
+                {p.isCaptain ? <CaptainMark /> : null}
+              </View>
+              <Mono style={styles.playerHcp}>{p.handicap !== null ? formatHandicap(p.handicap) : '–'}</Mono>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -260,7 +296,40 @@ function LeaveOrDelete({
 }
 
 const styles = StyleSheet.create({
-  joinCode: { fontSize: 32, fontFamily: fonts.bold, letterSpacing: 4, color: colors.text, marginVertical: 4, fontVariant: ['tabular-nums'] },
+  invite: { gap: 8, marginTop: 4 },
+  tripName: { fontSize: 34, lineHeight: 40, fontFamily: fonts.headingRegular, color: colors.primary },
+  tripPlace: { fontSize: 15, fontFamily: fonts.body, color: colors.muted },
+  tripDates: { fontSize: 14, letterSpacing: 0.4, color: colors.text, marginTop: 2 },
+  codeStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 8,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  codeLabel: { fontFamily: fonts.headingRegular, fontSize: 11, letterSpacing: 2.2, textTransform: 'uppercase', color: colors.muted },
+  joinCode: { fontSize: 30, fontFamily: fonts.monoMedium, letterSpacing: 5, color: colors.text, fontVariant: ['tabular-nums'] },
+  flex: { flex: 1 },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
+  metaText: { fontSize: 14, fontFamily: fonts.body, color: colors.muted },
+  teamStats: { fontSize: 14, fontFamily: fonts.headingRegular, fontStyle: 'italic', color: colors.muted },
+  scorecard: { marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  scorecardHead: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
+  scorecardLabel: { fontFamily: fonts.headingRegular, fontSize: 11, letterSpacing: 1.8, textTransform: 'uppercase', color: colors.muted },
+  scorecardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 7,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  scorecardName: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
+  playerHcp: { fontSize: 14, color: colors.text, minWidth: 40, textAlign: 'right' },
+  hcpCell: { fontSize: 14, color: colors.text, minWidth: 40, textAlign: 'right' },
   muted: { color: colors.muted },
   cardTitle: { fontSize: 17, fontFamily: fonts.semibold, color: colors.text },
   player: { fontSize: 15, fontFamily: fonts.body, color: colors.text, marginTop: 2 },

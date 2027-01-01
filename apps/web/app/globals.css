@@ -135,7 +135,7 @@ select {
   font-weight: 400;
   padding: 12px 14px;
   border: 1px solid var(--input-border);
-  border-radius: 10px;
+  border-radius: 6px;
   color: var(--text);
   background: var(--input-background);
 }
@@ -161,7 +161,7 @@ select:focus-visible,
   font-weight: 600;
   min-height: 50px;
   padding: 0 16px;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1px solid var(--primary);
   background: var(--primary);
   color: var(--on-primary);
@@ -205,7 +205,7 @@ select:focus-visible,
 /* Cards */
 .card {
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -469,7 +469,7 @@ label.checkbox input {
   margin: auto;
   width: min(420px, calc(100vw - 32px));
   border: none;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--background);
   color: var(--text);
   box-shadow: 0 12px 40px rgb(23 60 50 / 0.25);
