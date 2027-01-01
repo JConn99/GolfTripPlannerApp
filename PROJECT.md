@@ -293,7 +293,8 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] Ownerless tournaments: if the Organizer deletes their account, `created_by` goes null and nobody can delete the tournament. Decide: hand it to an Admin, or delete it. Ties into in-app account deletion. An Organizer row whose account is deleted must never become claimable (guarded today: only participant rows can be claimed; a deleted Admin drops to participant)
 - [ ] Privacy policy should cover tournament notes (free text) and location, and include them in account/tournament deletion. Also disclose that Organizers enter other people's names and handicaps before those people join, and that unclaimed names are shown to anyone with the join code
 - [ ] Security headers on web (CSP, frame-ancestors, Referrer-Policy)
-- [ ] **Upgrade Next.js to ≥ 16.4.5** (16.3.8 has critical advisories: image-optimizer RCE, Server Actions DoS). Must be done before the web app is deployed anywhere public. The other 3 moderate `npm audit` findings (minimatch via `@expo/fingerprint`) are build-time only
+- [x] Upgrade Next.js to 16.5.3 (16.3.8 had critical advisories: image-optimizer RCE, Server Actions DoS). Done 2027-01-01
+- [ ] Review the remaining 3 moderate `npm audit` findings (minimatch via `@expo/fingerprint`; build-time only)
 - [ ] Payments: use Stripe/Apple Pay (never store cards); get advice before the app ever holds or moves money between users
 
 ### Tech debt / hardening
