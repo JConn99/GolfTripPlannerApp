@@ -393,7 +393,8 @@ select is(
   'The claimed spot is linked to the newcomer, keeping its handicap'
 );
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated","is_anonymous":false}', true);
+-- Someone not yet on the trip (existing members are never moved into a second spot: joining again is a no-op).
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000e","role":"authenticated","is_anonymous":false}', true);
 set local role authenticated;
 select throws_like(
   $$ select public.join_tournament('TESTAB', null, '20000000-0000-0000-0000-000000000001') $$,
@@ -431,7 +432,8 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 delete from public.tournament_members where role = 'organizer';
 reset role;
 select is(
-  (select count(*)::int from public.tournament_members where role = 'organizer'),
+  (select count(*)::int from public.tournament_members
+   where role = 'organizer' and tournament_id = '10000000-0000-0000-0000-000000000001'),
   1,
   'The Organizer cannot leave their own trip (they delete it instead)'
 );
