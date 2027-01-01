@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { SpotPicker, type OpenSpot } from '@/components/spot-picker';
-import { Body, Button, ErrorText, Field, Screen, Title } from '@/components/ui';
+import { Body, Button, ErrorText, Field, Screen, Title, Wordmark } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { formatDateRange, JOIN_CODE_LENGTH, normalizeJoinCode } from '@repo/shared';
@@ -35,7 +35,7 @@ export default function JoinAsGuest() {
       ]);
       if (previewResult.error) throw previewResult.error;
       if (!previewResult.data?.length) {
-        setError('No tournament found with that code. Check it with your organizer.');
+        setError('No trip found with that code. Check it with your organizer.');
         return;
       }
       setSpots(spotsResult.data ?? []);
@@ -71,8 +71,9 @@ export default function JoinAsGuest() {
   if (!preview) {
     return (
       <Screen>
+        <Wordmark />
         <Title>Enter your join code</Title>
-        <Body muted>Your organizer can find the 6-character join code on the tournament page.</Body>
+        <Body muted>Your organizer can find the 6-character join code on the trip page.</Body>
         <Field
           label="Join code"
           value={joinCode}
@@ -94,6 +95,7 @@ export default function JoinAsGuest() {
 
   return (
     <Screen>
+      <Wordmark />
       <Title>Join {preview.name}?</Title>
       {details ? <Body muted>{details}</Body> : null}
       {spots.length > 0 && !notListed ? (
@@ -123,7 +125,7 @@ export default function JoinAsGuest() {
             maxLength={80}
           />
           <ErrorText>{error}</ErrorText>
-          <Button title="Join tournament" onPress={onJoin} loading={loading} disabled={!name.trim()} />
+          <Button title="Join trip" onPress={onJoin} loading={loading} disabled={!name.trim()} />
           {spots.length > 0 ? (
             <Button title="Back to the roster names" variant="link" onPress={() => setNotListed(false)} disabled={loading} />
           ) : null}

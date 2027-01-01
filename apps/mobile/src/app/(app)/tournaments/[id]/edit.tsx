@@ -13,7 +13,7 @@ export default function EditTournamentScreen() {
       <BackLink />
       <Title>Edit details</Title>
       {notFound || (data && !data.canManage) ? (
-        <Body muted>Only the organizer and admins can edit this tournament.</Body>
+        <Body muted>Only the organizer and admins can edit this trip.</Body>
       ) : data ? (
         <>
           <Body muted>{data.tournament.name}</Body>

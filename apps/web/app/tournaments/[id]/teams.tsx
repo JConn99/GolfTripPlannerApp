@@ -11,6 +11,7 @@ import {
   TEAM_NAME_MAX,
 } from "@repo/shared";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "../../confirm-dialog";
 import type { RosterMember } from "./roster";
 
 export type TeamInfo = { id: string; name: string; color: string | null };
@@ -157,6 +158,7 @@ function TeamForm({
   onDone: () => void;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const firstFree = TEAM_COLORS.find((c) => !usedColors.includes(c.hex))?.hex ?? TEAM_COLORS[0].hex;
   const [name, setName] = useState(team?.name ?? "");
   const [color, setColor] = useState<string>(team?.color ?? firstFree);
@@ -181,7 +183,12 @@ function TeamForm({
 
   async function onDelete() {
     if (!team) return;
-    if (!window.confirm(`Delete ${team.name}?\n\nIts players stay on the roster without a team.`)) return;
+    const ok = await confirm({
+      title: `Delete ${team.name}?`,
+      message: "Its players stay on the roster without a team.",
+      confirmLabel: "Delete team",
+    });
+    if (!ok) return;
     setError(null);
     setLoading(true);
     const { error } = await createClient().from("teams").delete().eq("id", team.id);

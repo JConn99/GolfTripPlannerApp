@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { colors } from './ui';
+import { colors, fonts } from './ui';
 
 /** yyyy-mm-dd (as stored) → a local Date at midnight. */
 function toDate(value: string): Date {
@@ -65,7 +65,7 @@ export function DateField({
               mode="date"
               display="compact"
               minimumDate={minDate}
-              accentColor={colors.green}
+              accentColor={colors.primary}
               onChange={(_event, date) => date && onChange(toValue(date))}
             />
           ) : (
@@ -104,9 +104,9 @@ export function DateField({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: 4 },
-  label: { fontSize: 16, fontWeight: '600', color: colors.text },
+  label: { fontSize: 16, fontFamily: fonts.semibold, color: colors.text },
   value: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   action: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
-  link: { fontSize: 17, fontWeight: '600', color: colors.green },
-  body: { fontSize: 17, color: colors.text },
+  link: { fontSize: 17, fontFamily: fonts.semibold, color: colors.primary },
+  body: { fontSize: 17, fontFamily: fonts.body, color: colors.text },
 });

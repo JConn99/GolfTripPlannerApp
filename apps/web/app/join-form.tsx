@@ -128,7 +128,7 @@ export function JoinForm({ userId, needsName }: { userId: string; needsName: boo
       )}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="button" disabled={loading || joinCode.length !== JOIN_CODE_LENGTH || (askName && !name.trim())}>
-        {loading ? "Joining…" : spots === null ? "Continue" : "Join tournament"}
+        {loading ? "Joining…" : spots === null ? "Continue" : "Join trip"}
       </button>
     </form>
   );

@@ -2,15 +2,15 @@
 
 > This document is the source of truth for all product and technical decisions. Update it as decisions are made or change. Any developer or AI agent should be able to read this and have full context to contribute.
 
-## Where we are (updated 2026-12-31)
+## Where we are (updated 2027-01-01)
 
-- **Working name:** The Annual (placeholder; see `docs/BRAND.md`). The UI still says "Golf Trip Planner" until the brand-styling PR.
-- **Web:** tournament setup is complete: create/edit/delete a tournament, roster (players added before they join, handicaps, Admins), claiming a roster spot when joining, and teams with captains.
-- **Mobile (iOS app):** at parity with the web: sign-in (email code + guest join), home screen, create/edit/delete/leave a tournament, roster, teams, and the "Are you on the roster?" picker when joining (signed in or as a guest). Tested in Expo Go on an iPhone.
+- **Working name:** The Annual (placeholder; see `docs/BRAND.md`). Brand styling is in on web and mobile: palette, Libre Caslon + Inter, text logo, "trip" wording, styled confirm dialog on web.
+- **Web:** trip setup is complete (the code calls a trip a "tournament"): create/edit/delete a trip, roster (players added before they join, handicaps, Admins), claiming a roster spot when joining, and teams with captains.
+- **Mobile (iOS app):** at parity with the web: sign-in (email code + guest join), home screen, create/edit/delete/leave a trip, roster, teams, and the "Are you on the roster?" picker when joining (signed in or as a guest). Tested in Expo Go on an iPhone.
 - **Next up (options, roughly in recommended order):**
-  1. Brand styling on web **and mobile**: The Annual's palette, typography and name; styled confirm dialog on web. Easier before more screens exist.
-  2. Email delivery setup (owner task, ~10 min in Supabase; unblocks real sign-ins and the deferred-testing list in the Backlog).
-  3. Next MVP feature: group chat or finances (scoring is on hold, see Open Questions).
+  1. Email delivery setup (owner task, ~10 min in Supabase; unblocks real sign-ins and the deferred-testing list in the Backlog).
+  2. Remaining foundations: Google/Apple sign-in and guest → account upgrade; automated tests.
+  3. Next MVP feature: group chat or finances (scoring is on hold, see Open Questions); the itinerary after the foundations.
 - **How we work:** build on a branch → run the review gates (CLAUDE.md) → fix findings → owner approves → commit, push, open PR → owner merges on GitHub → `git checkout main && git pull`.
 
 ---
@@ -288,13 +288,16 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [x] Mobile join screens: roster picker (`tournament_open_spots` + `join_tournament(p_member_id)`)
 - [ ] Display-name editing for email users (currently only asked when joining)
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
-- [ ] **Rename "tournament" → "trip" in the UI** (web + mobile copy, e.g. "Create a trip", "Your trips"). Do it with the brand-styling PR. Renaming the code and database (`tournaments` table, routes) is optional and can come later; until then, UI "trip" = code `tournament`
+- [x] **Rename "tournament" → "trip" in the UI** (web + mobile copy)
+- [ ] Optional: rename "tournament" → "trip" in code, routes (`/tournaments/...` shows in web URLs) and the database. Until then, UI "trip" = code `tournament`
 - [ ] **Itinerary** (after the foundations): events (tee times with player groups, dinner reservations, other events) and sharing it outside the app with our logo. See "Itinerary" under Product Decisions and `docs/research/hoofr.md`
 - [ ] **Faster player and team entry** (web + mobile): paste a list of names (optional handicap per line); on a team, "Add players" from a checklist, or pick the team while adding
 - [ ] Clone a tournament for next year (roster, teams, handicaps); CSV roster import; organizer "see what players see" preview (ideas from the Hoofr recon)
 - [ ] Writes blocked by RLS look like success: an update/delete that matches 0 rows (e.g. someone lost Admin while the screen was open) returns no error, so web and mobile say "saved". Add `.select('id')` to those writes and show "You no longer have permission to change this" when nothing comes back
 - [ ] Atomic captain handover: a `set_team_captain(p_member_id)` RPC (security invoker) instead of the UI's two updates, so a failed second write can't leave a team without a captain
-- [ ] Styled confirm dialog to replace the browser's `window.confirm` for delete/leave/sign-out (do with the brand palette PR)
+- [x] Styled confirm dialog on web (`apps/web/app/confirm-dialog.tsx`, `useConfirm()`), replacing `window.confirm`
+- [ ] Dark mode (web + mobile): light only for now
+- [ ] App icon and splash screen: still Expo defaults (white/blue splash before the ivory app). Until the monogram exists, use ivory `#F7F3EA` with the text logo in green serif (set it in `app.json` via the `expo-splash-screen` config)
 
 ### Security, privacy & legal (pre-launch — flagged by the `security-privacy` agent's checklist)
 - [ ] **In-app account deletion** (App Store rule 5.1.1(v) for any app with account creation)
@@ -307,7 +310,8 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] Security headers (CSP, frame-ancestors, Referrer-Policy) in `apps/web/next.config.mjs`
 - [ ] Ownerless tournaments: if the Organizer deletes their account, `created_by` goes null and nobody can delete the tournament. Decide: hand it to an Admin, or delete it. Ties into in-app account deletion. An Organizer row whose account is deleted must never become claimable (guarded today: only participant rows can be claimed; a deleted Admin drops to participant)
 - [ ] Privacy policy should cover tournament notes (free text) and location, and include them in account/tournament deletion. Also disclose that Organizers enter other people's names and handicaps before those people join, and that unclaimed names are shown to anyone with the join code
-- [ ] Security headers on web (CSP, frame-ancestors, Referrer-Policy)
+- [ ] Security headers on web (CSP, frame-ancestors, Referrer-Policy). Fonts are self-hosted by `next/font`, so `font-src 'self'` is enough
+- [ ] Licenses/acknowledgements screen (web + app) with the OFL attribution for the bundled fonts (Libre Caslon Text, Inter)
 - [x] Upgrade Next.js to 16.5.3 (16.3.8 had critical advisories: image-optimizer RCE, Server Actions DoS). Done 2027-01-01
 - [ ] Review the remaining 3 moderate `npm audit` findings (minimatch via `@expo/fingerprint`; build-time only)
 - [ ] Payments: use Stripe/Apple Pay (never store cards); get advice before the app ever holds or moves money between users

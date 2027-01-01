@@ -63,7 +63,7 @@ export function TournamentForm(props: Props) {
   return (
     <>
       <Field
-        label="Tournament name"
+        label="Trip name"
         value={values.name}
         onChangeText={set('name')}
         placeholder="e.g. The 2027 Invitational"
@@ -97,7 +97,7 @@ export function TournamentForm(props: Props) {
       {props.mode === 'create' ? <Small>Only the name is needed now. You can fill in the rest later.</Small> : null}
       <ErrorText>{error}</ErrorText>
       <Button
-        title={props.mode === 'create' ? 'Create tournament' : 'Save changes'}
+        title={props.mode === 'create' ? 'Create trip' : 'Save changes'}
         onPress={onSubmit}
         loading={loading}
         disabled={!values.name.trim()}

@@ -64,7 +64,7 @@ export function TournamentForm(props: Props) {
   return (
     <form onSubmit={onSubmit}>
       <label>
-        Tournament name
+        Trip name
         <input
           value={values.name}
           onChange={set("name")}
@@ -100,7 +100,7 @@ export function TournamentForm(props: Props) {
       {props.mode === "create" && <p className="muted small">Only the name is needed now. You can fill in the rest later.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="button" disabled={loading || !values.name.trim()}>
-        {props.mode === "create" ? (loading ? "Creating…" : "Create tournament") : loading ? "Saving…" : "Save changes"}
+        {props.mode === "create" ? (loading ? "Creating…" : "Create trip") : loading ? "Saving…" : "Save changes"}
       </button>
       {props.mode === "edit" && (
         <button type="button" className="button link" onClick={props.onDone} disabled={loading}>

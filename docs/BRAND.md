@@ -8,7 +8,7 @@
 
 ## 1. Name
 
-- **Working name:** **The Annual** (placeholder, may change). Use it in new copy and design work. The app UI still says "Golf Trip Planner" in a few places (`apps/web/app/layout.tsx`, `apps/web/app/sign-in/page.tsx`, `apps/mobile/src/app/sign-in.tsx`); switch those in the next UI change.
+- **Working name:** **The Annual** (placeholder, may change). Used in the app UI since 2027-01-01: the web page title, the text logo on sign-in, join and home, the mobile app name (`app.json`) and the share message.
 - **Final name:** TBD, parked for now. Don't settle on one too early.
 - **Why The Annual leads:** It captures the yearly tradition, isn't tied to golf, sounds like an event rather than an app, and works on merchandise. Trademark risk: it's a common phrase, so it may be hard to register or protect (see below).
 - **Other favorites:** The Weekend, The Occasion, The Gathering, Elsewhere, The Pursuit.
@@ -65,13 +65,14 @@
 ## 5. Visual identity
 
 - **Logo (Direction):** a strong, elegant wordmark, plus a secondary monogram or crest. Subtle golf or travel references at most. **No golf ball and flag.** Must work on merchandise, tournament materials and screens.
+- **Text logo for now (decided 2027-01-01):** "The Annual" set in the heading serif (Libre Caslon Text, regular): large on the sign-in screen, small caps-style (uppercase, wide letter spacing) above the title on join and home. Replace it when the real wordmark exists.
 - **App icon:** TBD (likely the monogram/crest)
 - **Colors (Direction):** muted, traditional, sophisticated. No bright golf greens or generic sports-app colors.
 
   | Name | Hex | Notes |
   |---|---|---|
   | Clubhouse green | `#173C32` | Primary. Text on ivory 9.3:1 |
-  | Warm ivory | `#E9E1D1` | Background / surface |
+  | Warm ivory | `#E9E1D1` | Surface (cards, panels); the page background is the lighter `#F7F3EA` |
   | Midnight navy | `#263448` | Secondary. Text on ivory 9.7:1 |
   | Burgundy | `#812F35` | Accent. Text on ivory 6.8:1 |
   | Saddle brown | `#9A7651` | Accent for decoration only. 3.2:1 on ivory, so only for large text (18pt+) or non-text details |
@@ -79,10 +80,21 @@
 
   **Team colors** (team stripes and badges; `TEAM_COLORS` in `packages/shared/src/tournament.ts`), in default order: Midnight navy `#263448`, Burgundy `#812F35`, Clubhouse green `#173C32`, Lake blue `#3E6E96`, Old gold `#8C6D1F`. New teams take the first unused color, so two-team events default to navy vs burgundy. Every team color must be at least 3:1 against the background. Saddle brown isn't a team color: it's too close to the gold.
 
-  *Current placeholder in code (not yet migrated):* primary green `#1f6f43` (hover `#16532f`), text `#1a1a1a`, muted `#6b6b6b`, border `#d6d6d6`, danger `#b3261e`, surface `#f4f6f4` — defined in `apps/web/app/globals.css` and `apps/mobile/src/components/ui.tsx`. Still to decide: hover/pressed shades, a readable muted-text gray, and an error red that isn't confused with burgundy.
-- **Typography (Direction):** a traditional serif for the brand name, headings and editorial moments; a clean modern sans-serif for the interface, navigation and data (scores, tables). Specific typefaces TBD. *Current:* Geist (web), system font (mobile).
+  **UI tokens (decided 2027-01-01)**, in `apps/web/app/globals.css` and `apps/mobile/src/components/ui.tsx` (keep them in step). Contrast is against the page / against cards:
+
+  | Token | Hex | Use |
+  |---|---|---|
+  | Background | `#F7F3EA` | Page: a lighter warm ivory, easier to read than full brand ivory |
+  | Surface | `#E9E1D1` | Cards and panels (brand warm ivory); hover `#DED4C0` |
+  | Primary | `#173C32` | Buttons, links, headings (clubhouse green); pressed `#0E2720`; text on it `#F7F3EA` |
+  | Text | `#1E1F1C` | Body text (15.0:1 / 12.7:1) |
+  | Muted text | `#625B4E` | Secondary text (6.1:1 / 5.2:1) |
+  | Input border | `#857D6C` | Form control outlines (3.7:1 / 3.1:1, meets the 3:1 rule for controls); inputs are filled `#FFFDF8` |
+  | Divider | `#A8A18F` | Muted stone: dividers only |
+  | Danger | `#B3261E` | Errors and destructive buttons (5.9:1 / 5.0:1): a brighter red, so it isn't confused with the burgundy accent; pressed `#8F1E18`; text on it white |
+- **Typography (decided 2027-01-01):** **Libre Caslon Text** (serif; bold for headings, regular for the text logo) for the brand name, headings and editorial moments; **Inter** (sans) for the interface, navigation and data (scores, tables). Both are free Google Fonts: `next/font/google` on web, `@expo-google-fonts/*` + `expo-font` on mobile (work in Expo Go). Headings are clubhouse green; body text is near-black.
 - **Imagery / illustration style:** TBD. Think invitations, scorecards, travel.
-- **Dark mode:** TBD
+- **Dark mode:** not now (decided 2027-01-01): light mode only. Backlog item in PROJECT.md.
 
 ## 6. Marketing
 

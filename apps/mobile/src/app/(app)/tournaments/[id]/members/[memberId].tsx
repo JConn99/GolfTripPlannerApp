@@ -92,7 +92,7 @@ function EditMemberForm({ member, members, teams }: { member: RosterMember; memb
   async function onUnlink() {
     const ok = await confirm(
       `Free up ${member.display_name}'s spot?`,
-      "Use this if the wrong person picked this name. They'll leave the tournament, the name stays on the roster, and they can rejoin with the join code and pick again.",
+      "Use this if the wrong person picked this name. They'll leave the trip, the name stays on the roster, and they can rejoin with the join code and pick again.",
       'Free up spot',
     );
     if (!ok) return;
@@ -107,7 +107,7 @@ function EditMemberForm({ member, members, teams }: { member: RosterMember; memb
   async function onRemove() {
     const ok = member.hasJoined
       ? await confirm(
-          `Remove ${member.display_name} from the roster and the tournament?`,
+          `Remove ${member.display_name} from the roster and the trip?`,
           'They can rejoin with the join code.',
           'Remove',
         )
@@ -150,7 +150,7 @@ function EditMemberForm({ member, members, teams }: { member: RosterMember; memb
         />
       ) : null}
       {canChangeRole ? (
-        <SwitchRow label="Admin: can edit the tournament, roster and teams" value={isAdmin} onValueChange={setIsAdmin} />
+        <SwitchRow label="Admin: can edit the trip, roster and teams" value={isAdmin} onValueChange={setIsAdmin} />
       ) : null}
       <ErrorText>{error}</ErrorText>
       <Button title="Save" onPress={onSave} loading={loading} disabled={!name.trim()} />

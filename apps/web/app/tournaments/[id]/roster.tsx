@@ -11,6 +11,7 @@ import {
   type TournamentRole,
 } from "@repo/shared";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "../../confirm-dialog";
 import type { TeamInfo } from "./teams";
 
 export type RosterMember = {
@@ -178,6 +179,7 @@ function EditMember({
   onDone: () => void;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [name, setName] = useState(member.display_name);
   const [handicap, setHandicap] = useState(member.handicap === null ? "" : formatHandicap(member.handicap)!);
   const [isAdmin, setIsAdmin] = useState(member.role === "admin");
@@ -229,8 +231,13 @@ function EditMember({
   }
 
   async function onUnlink() {
-    const question = `Free up ${member.display_name}'s spot?\n\nUse this if the wrong person picked this name. They'll leave the tournament, the name stays on the roster, and they can rejoin with the join code and pick again.`;
-    if (!window.confirm(question)) return;
+    const ok = await confirm({
+      title: `Free up ${member.display_name}'s spot?`,
+      message:
+        "Use this if the wrong person picked this name. They'll leave the trip, the name stays on the roster, and they can rejoin with the join code and pick again.",
+      confirmLabel: "Free up spot",
+    });
+    if (!ok) return;
     setError(null);
     setLoading(true);
     const { error } = await createClient().rpc("unlink_member", { p_member_id: member.id });
@@ -241,11 +248,16 @@ function EditMember({
   }
 
   async function onRemove() {
-    const question =
-      !member.hasJoined
-        ? `Remove ${member.display_name} from the roster?`
-        : `Remove ${member.display_name} from the roster and the tournament?\n\nThey can rejoin with the join code.`;
-    if (!window.confirm(question)) return;
+    const ok = await confirm(
+      member.hasJoined
+        ? {
+            title: `Remove ${member.display_name} from the roster and the trip?`,
+            message: "They can rejoin with the join code.",
+            confirmLabel: "Remove",
+          }
+        : { title: `Remove ${member.display_name} from the roster?`, confirmLabel: "Remove" },
+    );
+    if (!ok) return;
     setError(null);
     setLoading(true);
     const { error } = await createClient().from("tournament_members").delete().eq("id", member.id);
@@ -295,7 +307,7 @@ function EditMember({
       {canChangeRole && (
         <label className="checkbox">
           <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />
-          Admin: can edit the tournament, roster and teams
+          Admin: can edit the trip, roster and teams
         </label>
       )}
       {canUnlink && (
