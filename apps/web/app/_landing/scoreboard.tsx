@@ -86,10 +86,8 @@ export function Scoreboard() {
   return (
     <figure className={styles.board} aria-label="Example scoreboard: a preview of live scoring">
       <div className={styles.boardHead}>
-        <span className={styles.mono}>SATURDAY · SESSION 3</span>
-        <span className={styles.preview}>
-          <span className={styles.liveDot} aria-hidden="true" /> Preview
-        </span>
+        <span className={styles.boardLabel}>Saturday · Session 3</span>
+        <span className={styles.preview}>Preview</span>
       </div>
 
       <div className={styles.totals}>

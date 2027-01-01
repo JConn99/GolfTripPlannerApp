@@ -76,6 +76,7 @@ export default function JoinAsGuest() {
         <Body muted>Your organizer can find the 6-character join code on the trip page.</Body>
         <Field
           label="Join code"
+          mono
           value={joinCode}
           onChangeText={(text) => setJoinCode(normalizeJoinCode(text))}
           placeholder="ABC234"

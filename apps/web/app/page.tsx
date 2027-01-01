@@ -88,7 +88,7 @@ export default function HomePage() {
         <section className={styles.hero}>
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
-              <p className={styles.eyebrowDark}>{"// FOR THE GROUP THAT GOES EVERY YEAR"}</p>
+              <p className={styles.eyebrowDark}>For the group that goes every year</p>
               <h1 className={styles.heroTitle}>Your golf trip, organized.</h1>
               <p className={styles.heroSub}>
                 Plan the trip, set the teams and follow the scores, all in one place. Built for the friend who always ends
@@ -110,13 +110,13 @@ export default function HomePage() {
 
         <section className={styles.section} aria-labelledby="problem-title">
           <div className={styles.inner}>
-            <p className={styles.eyebrow}>{"// THE PROBLEM"}</p>
+            <p className={styles.eyebrow}>The problem</p>
             <h2 id="problem-title" className={styles.h2}>
               The trip lives in six group chats. The details live nowhere.
             </h2>
             <div className={styles.compare}>
               <div className={styles.before}>
-                <span className={styles.compareLabel}>BEFORE</span>
+                <span className={styles.compareLabel}>Before</span>
                 <ul>
                   <li>A group text that scrolls past the tee times</li>
                   <li>A spreadsheet only the organizer can find</li>
@@ -126,7 +126,7 @@ export default function HomePage() {
                 </ul>
               </div>
               <div className={styles.after}>
-                <span className={styles.compareLabelDark}>WITH THE ANNUAL</span>
+                <span className={styles.compareLabelDark}>With The Annual</span>
                 <p className={styles.afterBig}>One place.</p>
                 <p className={styles.afterText}>
                   The roster, the teams and the plan, where everyone can see them. The organizer sets it up once; the
@@ -140,14 +140,18 @@ export default function HomePage() {
         <section id="how" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="how-title">
           <div className={`${styles.inner} ${styles.howGrid}`}>
             <div>
-              <p className={styles.eyebrow}>{"// HOW IT WORKS"}</p>
+              <p className={styles.eyebrow}>How it works</p>
               <h2 id="how-title" className={styles.h2}>
                 Set it up in the time it takes to book the tee times.
               </h2>
               <ol className={styles.steps}>
                 {STEPS.map((step, i) => (
                   <li key={step.title} className={styles.step}>
-                    <span className={styles.stepNum}>HOLE {String(i + 1).padStart(2, "0")}</span>
+                    {/* Like a scorecard's hole header: a small-caps label over a serif numeral. */}
+                    <span className={styles.stepNum}>
+                      <span className={styles.stepHole}>Hole</span>
+                      <span className={styles.stepFigure}>{i + 1}</span>
+                    </span>
                     <div>
                       <h3 className={styles.h3}>{step.title}</h3>
                       <p className={styles.muted}>{step.body}</p>
@@ -162,7 +166,7 @@ export default function HomePage() {
 
         <section id="features" className={styles.section} aria-labelledby="features-title">
           <div className={styles.inner}>
-            <p className={styles.eyebrow}>{"// WHAT'S INSIDE"}</p>
+            <p className={styles.eyebrow}>What&apos;s inside</p>
             <h2 id="features-title" className={styles.h2}>
               Everything the trip needs. Nothing it doesn&apos;t.
             </h2>
@@ -170,10 +174,13 @@ export default function HomePage() {
               {FEATURES.map((f, i) => (
                 <li key={f.label} className={styles.feature}>
                   <div className={styles.featureTop}>
-                    <span className={styles.mono}>
-                      {String(i + 1).padStart(2, "0")} · {f.label}
+                    <span className={styles.featureLabel}>
+                      <span className={styles.featureNo} aria-hidden="true">
+                        Nº {i + 1}
+                      </span>
+                      <span className="visually-hidden">Number {i + 1}: </span> {f.label.toLowerCase()}
                     </span>
-                    <span className={f.soon ? styles.tagSoon : styles.tagLive}>{f.soon ? "Coming soon" : "Available"}</span>
+                    <span className={f.soon ? styles.statusSoon : styles.statusLive}>{f.soon ? "Coming soon" : "Available"}</span>
                   </div>
                   <h3 className={styles.h3}>{f.title}</h3>
                   <p className={styles.muted}>{f.body}</p>
@@ -185,7 +192,7 @@ export default function HomePage() {
 
         <section id="faq" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="faq-title">
           <div className={`${styles.inner} ${styles.narrow}`}>
-            <p className={styles.eyebrow}>{"// FAQ"}</p>
+            <p className={styles.eyebrow}>Questions</p>
             <h2 id="faq-title" className={styles.h2}>
               Questions, answered.
             </h2>
@@ -193,7 +200,7 @@ export default function HomePage() {
               {FAQS.map((item, i) => (
                 <details key={item.q} className={styles.faqItem}>
                   <summary>
-                    <span className={styles.faqNum}>{String(i + 1).padStart(2, "0")}</span>
+                    <span className={styles.faqNum}>{i + 1}.</span>
                     <span className={styles.faqQ}>{item.q}</span>
                     <span className={styles.faqIcon} aria-hidden="true" />
                   </summary>
@@ -233,34 +240,53 @@ export default function HomePage() {
             <Link href="/app/sign-in">Log in</Link>
             <Link href="/app/join">Join a trip</Link>
           </nav>
-          <span className={styles.mono}>© {new Date().getFullYear()} The Annual · Early access</span>
+          <span className={styles.footerNote}>© {new Date().getFullYear()} The Annual · Early access</span>
         </div>
       </footer>
     </div>
   );
 }
 
-/** A drawn phone showing a roster, standing in for app screenshots until the app ships. */
+/** A drawn phone showing the app's trip screen, standing in for screenshots until the app ships. */
 function PhoneMockup() {
-  const players = [
-    { name: "Connor B.", meta: "Organizer · 8.4", team: "#263448" },
-    { name: "Mike D.", meta: "Captain · 12.1", team: "#263448" },
-    { name: "Dan R.", meta: "Captain · 6.9", team: "#812F35" },
-    { name: "Chris L.", meta: "15.3", team: "#812F35" },
-    { name: "Joe S.", meta: "Hasn't joined yet · 18.0", team: "#263448" },
+  const players: { name: string; role?: string; captain?: boolean; pending?: boolean; team: string; hcp: string }[] = [
+    { name: "Connor B.", role: "Organizer", team: "The Hackers", hcp: "8.4" },
+    { name: "Mike D.", captain: true, team: "The Hackers", hcp: "12.1" },
+    { name: "Dan R.", captain: true, team: "The Mulligans", hcp: "6.9" },
+    { name: "Chris L.", team: "The Mulligans", hcp: "15.3" },
+    { name: "Joe S.", pending: true, team: "The Hackers", hcp: "18.0" },
   ];
   return (
     <div className={styles.phone} aria-hidden="true">
       <div className={styles.phoneScreen}>
-        <span className={styles.phoneWordmark}>THE ANNUAL</span>
-        <span className={styles.phoneTitle}>The 2027 Invitational</span>
-        <span className={styles.phoneMeta}>Apr 10 – Apr 13 · Myrtle Beach, SC</span>
-        <span className={styles.phoneHeading}>Roster · 12</span>
+        <div className={styles.phoneHero}>
+          <span className={styles.phoneEyebrow}>The trip · Organizer</span>
+          <span className={styles.phoneTitle}>The 2027 Invitational</span>
+          <span className={styles.phoneMono}>Apr 10 – Apr 13</span>
+          <span className={styles.phoneMeta}>Myrtle Beach, SC</span>
+        </div>
+        <div className={styles.phoneCode}>
+          <span>
+            <span className={styles.phoneCodeLabel}>Join code</span>
+            <span className={styles.phoneCodeValue}>RZY6T7</span>
+          </span>
+          <span className={styles.phoneShare}>Share</span>
+        </div>
+        <span className={styles.phoneHeading}>
+          Roster <span className={styles.phoneCount}>12</span>
+        </span>
         {players.map((p) => (
           <span key={p.name} className={styles.phoneRow}>
-            <span className={styles.phoneDot} style={{ background: p.team }} />
-            <span className={styles.phoneName}>{p.name}</span>
-            <span className={styles.phoneRowMeta}>{p.meta}</span>
+            <span className={styles.phoneRowMain}>
+              <span className={styles.phoneName}>{p.name}</span>
+              <span className={styles.phoneRowMeta}>
+                {p.role && <span className={styles.phoneRole}>{p.role}</span>}
+                {p.captain && <span className={styles.phoneCaptain}>C</span>}
+                <span>{p.team}</span>
+                {p.pending && <em className={styles.phonePending}>Hasn&apos;t joined yet</em>}
+              </span>
+            </span>
+            <span className={styles.phoneHcp}>{p.hcp}</span>
           </span>
         ))}
       </div>

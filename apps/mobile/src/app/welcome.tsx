@@ -1,23 +1,30 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Body, Button, colors, fonts, Screen, Wordmark } from '@/components/ui';
+import { BodyOnDark, Button, colors, Eyebrow, fonts, Screen, Wordmark } from '@/components/ui';
 
+// The app's version of the website hero (BRAND.md §5 "The look"): deep green, ivory serif, gold invitation-style label.
 export default function Welcome() {
   return (
-    <Screen>
-      <Wordmark large />
-      <Text style={styles.tagline}>Your golf trip, organized.</Text>
-      <Body muted>Plan the trip, set the teams and follow the scores, all in one place.</Body>
+    <Screen dark>
+      <Wordmark onDark />
+      <View style={styles.top}>
+        <Eyebrow onDark>For the group that goes every year</Eyebrow>
+        <Text style={styles.tagline} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
+          Your golf trip, organized.
+        </Text>
+        <BodyOnDark muted>Plan the trip, set the teams and follow the scores, all in one place.</BodyOnDark>
+      </View>
       <View style={styles.spacer} />
-      <Button title="Create an account" onPress={() => router.push('/sign-up')} />
-      <Button title="Log in" variant="secondary" onPress={() => router.push('/sign-in')} />
-      <Body muted>Got a join code from your organizer?</Body>
-      <Button title="Join a trip as a guest" variant="link" onPress={() => router.push('/join')} />
+      <Button title="Create an account" variant="light" onPress={() => router.push('/sign-up')} />
+      <Button title="Log in" variant="ghost" onPress={() => router.push('/sign-in')} />
+      <BodyOnDark muted>Got a join code from your organizer?</BodyOnDark>
+      <Button title="Join a trip as a guest" variant="linkLight" onPress={() => router.push('/join')} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  spacer: { flexGrow: 1, minHeight: 24 },
-  tagline: { fontSize: 22, lineHeight: 29, fontFamily: fonts.headingRegular, color: colors.primary },
+  top: { gap: 14, marginTop: 56 },
+  spacer: { flexGrow: 1, minHeight: 32 },
+  tagline: { fontSize: 42, lineHeight: 50, fontFamily: fonts.headingRegular, color: colors.onDeep },
 });

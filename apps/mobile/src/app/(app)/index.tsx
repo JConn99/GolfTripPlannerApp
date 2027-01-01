@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { DISPLAY_NAME_MAX, JOIN_CODE_LENGTH, normalizeJoinCode, roleLabel } from '@repo/shared';
 import { SpotPicker, type OpenSpot } from '@/components/spot-picker';
-import { Body, Button, Card, CardMeta, CardTitle, ErrorText, Field, Heading, Screen, Title, Wordmark } from '@/components/ui';
+import { Body, Button, Card, CardMeta, CardTitle, colors, ErrorText, fonts, Field, Heading, Mono, Screen, Tag, Title, Wordmark } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
@@ -20,8 +20,14 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
+  // The signed-in user right now, and whether a load is already running (mount and focus can both fire at once).
+  const currentUser = useRef(userId);
+  currentUser.current = userId;
+  const loading = useRef(false);
+
   const load = useCallback(async () => {
-    if (!userId) return;
+    if (!userId || loading.current) return;
+    loading.current = true;
     const [profile, memberships] = await Promise.all([
       supabase.from('profiles').select('display_name').eq('id', userId).single(),
       supabase
@@ -29,7 +35,11 @@ export default function Home() {
         .select('role, tournament:tournaments!inner(id, name, start_date, join_code)')
         .eq('user_id', userId)
         .order('created_at', { ascending: false }),
-    ]);
+    ]).finally(() => {
+      loading.current = false;
+    });
+    // Ignore a late answer for someone who is no longer the signed-in user.
+    if (currentUser.current !== userId) return;
     if (profile.error || memberships.error) {
       setError(errorMessage(profile.error ?? memberships.error));
       return;
@@ -39,7 +49,12 @@ export default function Home() {
     setTournaments(memberships.data);
   }, [userId]);
 
-  // Reload when coming back to this screen (e.g. after deleting or leaving a tournament)...
+  // Load when the screen first appears and whenever the signed-in user changes. (Not only on focus: right
+  // after logging in, the protected-route switch mounts this screen without a focus event, so nothing loaded.)
+  useEffect(() => {
+    load();
+  }, [load]);
+  // Reload when coming back to this screen (e.g. after deleting or leaving a trip)...
   useFocusEffect(
     useCallback(() => {
       load();
@@ -94,7 +109,7 @@ export default function Home() {
         </Card>
       ) : null}
 
-      <Heading>Your trips</Heading>
+      <Heading count={tournaments.length > 0 ? tournaments.length : undefined}>Your trips</Heading>
       {tournaments.length === 0 ? (
         <Body muted>
           {isGuest
@@ -106,12 +121,16 @@ export default function Home() {
           <Card
             key={tournament.id}
             onPress={() => router.push({ pathname: '/tournaments/[id]', params: { id: tournament.id } })}
-            accessibilityLabel={`Open ${tournament.name}`}>
+            accessibilityLabel={`Open ${tournament.name}, ${roleLabel(role)}`}>
             <CardTitle>{tournament.name}</CardTitle>
-            <CardMeta>
-              {roleLabel(role)}
-              {role !== 'participant' ? ` · Join code ${tournament.join_code}` : ''}
-            </CardMeta>
+            <View style={styles.cardMeta}>
+              <Tag label={roleLabel(role)} />
+              {role !== 'participant' ? (
+                <Text style={styles.codeLabel} accessibilityLabel={`Join code ${tournament.join_code.split('').join(' ')}`}>
+                  Join code <Mono style={styles.code}>{tournament.join_code}</Mono>
+                </Text>
+              ) : null}
+            </View>
           </Card>
         ))
       )}
@@ -208,6 +227,7 @@ function JoinForm({ userId, needsName, onJoined }: { userId: string; needsName: 
     <>
       <Field
         label="Join code"
+        mono
         value={joinCode}
         onChangeText={(text) => {
           setJoinCode(normalizeJoinCode(text));
@@ -241,4 +261,7 @@ function JoinForm({ userId, needsName, onJoined }: { userId: string; needsName: 
 
 const styles = StyleSheet.create({
   spacer: { flexGrow: 1, minHeight: 24 },
+  cardMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  codeLabel: { fontFamily: fonts.headingRegular, fontStyle: 'italic', fontSize: 14, color: colors.muted },
+  code: { fontSize: 13, letterSpacing: 1.5, fontStyle: 'normal', color: colors.text },
 });
