@@ -30,7 +30,8 @@ test("an organizer sets up a trip and a guest joins by picking their roster spot
   await expect(page.getByText("The Hackers").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Edit Rory Roster" }).click();
-  await page.getByLabel("Team", { exact: true }).selectOption({ label: "The Hackers" });
+  // The label's name includes the selected option ("Team No team"); it's the only dropdown on screen.
+  await page.getByRole("combobox").selectOption({ label: "The Hackers" });
   await page.getByLabel("Team captain").check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Captain Rory Roster")).toBeVisible();
