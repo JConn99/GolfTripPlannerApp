@@ -47,9 +47,10 @@ An all-in-one platform for informal friend groups who organize annual golf trips
 6. Polls and forms
 
 ### Authentication
-- **Social login** (Google, Apple) — primary
-- **Email/magic link** — fallback
-- **Guest access** — join via code/link, no account required
+- **Email + password** — a typical sign-up / log-in (decided 2027-01-01, replacing email codes): welcome screen → *Create an account* (name, email, password) or *Log in*; passwords 8+ characters, length only; *Forgot password?* emails a link to the web reset page (works for requests from the phone too)
+- **Email confirmation:** off during development (email delivery isn't set up); **turn it on before launch** (Backlog)
+- **Social login** (Google, Apple) — to add as buttons on the welcome screen once provider accounts exist
+- **Guest access** — join via code/link, no account required; guests can *Create an account* later (email + password) and keep everything
 - Progressive identity: guests are nudged to create an account at natural moments
 - Guest-to-account migration must be planned from the start (link historical data)
 - **Decision:** guests are Supabase **anonymous users**. Converting with `linkIdentity()` (Google/Apple) or `updateUser({ email })` keeps the same user id, so all their data carries over with no migration. Requires *Anonymous sign-ins* and *Manual linking* to be enabled in Supabase Auth settings.
@@ -139,11 +140,11 @@ GolfTripPlannerApp/
 | Mobile builds | Expo EAS |
 
 ### Authentication (mobile — `apps/mobile/src/`)
-- Expo Router with protected routes: `sign-in` / `join` when signed out, `(app)` when signed in (`src/app/_layout.tsx`)
-- `src/lib/auth.tsx` — `AuthProvider` / `useAuth()`: session, `isGuest`, email code sign-in, guest join, sign-out
-- **Email:** 6-digit code (`signInWithOtp` → `verifyOtp`), no deep links needed
+- Expo Router with protected routes: `welcome` (landing), `sign-up`, `sign-in` (log in), `forgot-password`, `join` when signed out; `(app)` when signed in (`src/app/_layout.tsx`)
+- `src/lib/auth.tsx` — `AuthProvider` / `useAuth()`: session, `isGuest`, `signUp` (name → `full_name` → profile display name; returns `needsConfirmation` when there's no session), `signIn` (`signInWithPassword`), `resetPassword` (`resetPasswordForEmail`; the link opens the web reset page), `upgradeGuest`, guest join, sign-out
+- **Guest → account:** `(app)/create-account.tsx` (home shows a "Keep your trips" card to guests): `updateUser({ email })` → `updateUser({ password })` → `refreshSession()`; same user id, so trips and roster spots carry over. Needs email confirmation off; if the email already has an account, the guest is told to log in (their guest trips don't move over, see Backlog)
+- `PasswordField` (Show/Hide, iOS password autofill hints) in `src/components/ui.tsx`
 - **Guest:** code → preview → name → `signInAnonymously` (name stored as `full_name`) → `join_tournament`; a failed join signs the guest back out
-- Dev-only "I already have a code" button on `sign-in` (only in `__DEV__` builds) for the seeded test account
 - Guest join (`join.tsx`) and home join both show the roster picker (`src/components/spot-picker.tsx`) when the tournament has unclaimed spots; `joinAsGuest(code, name, memberId?)` claims one
 
 ### Tournament setup (mobile — `apps/mobile/src/`)
@@ -152,11 +153,12 @@ GolfTripPlannerApp/
 - Forms in `src/components/` (`tournament-form.tsx`, `team-form.tsx`, `date-field.tsx`); shared primitives in `src/components/ui.tsx`
 - No native stack headers (they didn't render reliably in Expo Go); each screen has an in-screen `BackLink`
 - Dates use `@react-native-community/datetimepicker` (works in Expo Go; config plugin in `app.json`)
-- **Blocked on setup:** email codes need **custom SMTP** (free-plan projects created after Jun 3 2026 can't edit templates on the built-in sender, and it only delivers to team members). Then add `{{ .Token }}` to the *Magic link* and *Confirm sign up* templates. Google/Apple need provider credentials.
+- **Blocked on setup:** password-reset (and, later, confirmation) emails need **custom SMTP** (free-plan projects created after Jun 3 2026 can't edit templates on the built-in sender, and it only delivers to team members). Google/Apple need provider credentials.
 
 ### Authentication (web — `apps/web/`)
-- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts`: refreshes the session on every request with `getClaims()` (verifies the token; never trust `getSession()` on the server), sends signed-out visitors to `/sign-in` and signed-in users away from `/sign-in` and `/join`
-- Pages: `/sign-in` (email code), `/join` (guest: code → preview → name), `/` (server-rendered home: your tournaments, join by code, sign out)
+- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts`: refreshes the session on every request with `getClaims()` (verifies the token; never trust `getSession()` on the server), sends signed-out visitors to `/welcome` and signed-in users away from `/welcome`, `/sign-in`, `/sign-up`, `/join`, `/forgot-password`; `/auth/confirm` is open to both
+- Pages: `/welcome` (landing: create account, log in, join as guest), `/sign-up` (name, email, password), `/sign-in` (log in, "Forgot password?"), `/forgot-password`, `/reset-password` (set a new password; reached signed in via the email link), `/create-account` (guest → account, guests only), `/join` (guest: code → preview → name), `/` (server-rendered home: your trips, join by code, "Keep your trips" card for guests, sign out). `password-field.tsx` has the Show/Hide toggle
+- `/auth/confirm` (route handler): links in Supabase auth emails land here with `token_hash` + `type` (+ `next`); it calls `verifyOtp` and redirects (same-site `next` only). Works in any browser, unlike the default PKCE link, so a reset requested from the phone can be finished on the web. The *Reset password* email template must link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password` (set up with SMTP, see Backlog)
 - Tournament pages: `/tournaments/new` (create; non-guests only), `/tournaments/[id]` (details, join code for Organizer/Admins, Teams section, Roster, edit details, delete for Organizer / leave for others). Components: `tournament-client.tsx` (details, copy code, leave/delete), `roster.tsx` (add/edit/remove players, team + captain assignment, free up a claimed spot), `teams.tsx` (team cards and team form). Writes go through the browser Supabase client and rely on RLS; helpers (validation, handicaps, team colors, role labels) live in `packages/shared/src/tournament.ts`
 - Join flows (`/join` for guests, `join-form.tsx` on home) show the "Are you on the roster?" picker (`spot-picker.tsx`) when the tournament has unclaimed spots
 - The tournament page passes only display fields to client components: no join code for Participants, no account ids (`isSelf` / `hasJoined` booleans instead)
@@ -166,7 +168,8 @@ GolfTripPlannerApp/
 ### Running & testing locally
 - **Web:** `cd apps/web && npm run dev` → http://localhost:3000. Checks: `npm run check-types` and `npm run lint` in `apps/web`.
 - **Mobile on an iPhone (Expo Go):** install Expo Go from the App Store; sign in to the same (free) Expo account in Expo Go and on the Mac (`npx expo login`; Expo Go refuses to open the project otherwise); phone and Mac on the same Wi-Fi; `cd apps/mobile && npx expo start` (or `--tunnel` if the QR code won't connect); scan the QR code with the iPhone camera. Type check: `npx tsc --noEmit -p .` in `apps/mobile` (mobile has no lint step, see Backlog). There's no Xcode on the main dev machine, so no local iOS simulator; the Expo Claude Code plugin's `eas-simulator` skill (cloud simulator, needs an Expo account) is an alternative.
-- **Signing in while email delivery is off:** use the seeded dev account **organizer.test@example.com**. On the sign-in screen enter that email, tap/click **"I already have a code (dev only)"**, and enter a code issued by hand in the database (ask Claude; single use, ~1 hour). Codes are issued by hashing the code into `auth.users.recovery_token` + `auth.one_time_tokens` (there's no admin/secret key on the dev machine).
+- **Test account:** log in with the seeded dev account **organizer.test@example.com** and its password (the owner has it; Claude can set a new one with SQL: `update auth.users set encrypted_password = extensions.crypt('<new>', extensions.gen_salt('bf')) where email = 'organizer.test@example.com'`). Never write the password into the repo.
+- **New sign-ups in dev** work (*Confirm email* is off). If it's turned back on, sign-up shows "Check your email" and, until SMTP exists, no email arrives. Delete throwaway test users afterwards so the dev database only holds the test account.
 - **Testing approach so far:** Python scripts sign in as the test account and as throwaway anonymous guests, call the database API directly (exercising RLS and RPCs as those users) and fetch the web pages with the session cookie to check what each role sees. Scripts live in the session scratchpad, not the repo; clean up test tournaments and anonymous users afterwards so the dev database stays empty apart from the test account.
 - **Database changes:** apply with the Supabase MCP `apply_migration`, then save the same SQL to `supabase/migrations/<version>_<name>.sql` using the version `list_migrations` reports, and regenerate `packages/shared/src/database.types.ts` (Supabase MCP `generate_typescript_types`).
 
@@ -248,9 +251,9 @@ GolfTripPlannerApp/
 - [x] `packages/shared` — shared types (UserRole, Tournament)
 - [x] GitHub repo live
 - [x] Supabase project created and wired into web + mobile clients
-- [x] Authentication — mobile: email code + guest join (Expo Router, protected routes)
-- [x] Authentication — web: email code + guest join (proxy session refresh, server-rendered home)
-- [ ] Authentication — Google/Apple; guest → account upgrade
+- [x] Authentication — mobile: email + password, forgot password, guest join, guest → account (Expo Router, protected routes)
+- [x] Authentication — web: email + password, forgot password (/auth/confirm), guest join, guest → account (proxy session refresh, server-rendered home)
+- [ ] Authentication — Google/Apple
 - [x] Database schema — core (profiles, tournaments, teams, members, join codes, RLS)
 - [ ] Database schema — scoring, chat, finances, polls
 - [x] Tournament setup — web: create, view, edit details, delete / leave
@@ -265,25 +268,30 @@ GolfTripPlannerApp/
 Deferred work we've agreed to come back to. Check items off (or delete them) as they're done; add new ones as they come up.
 
 ### Setup / accounts (needs the project owner)
-- [ ] **Email sign-in delivery** — skipped for now; the app's email-code flow is built but emails can't carry the code yet. Supabase's built-in sender only delivers to team members and can't edit templates on this project. Fix (free): connect custom SMTP — Gmail SMTP for dev (app password, ~500/day), Resend + own domain before launch — then add `{{ .Token }}` to the *Magic link* and *Confirm sign up* templates. No code changes needed.
+- [x] Supabase Auth: **Confirm email off** for dev (done 2027-01-01; sign-up and guest → account verified end to end)
+- [ ] Supabase Auth: set **Minimum password length to 8** (Authentication → Sign In / Providers → Email). The server still accepted a 6-character password on 2027-01-01; the apps enforce 8
+- [ ] **Email delivery** (needed for *Forgot password*, and for confirmation emails at launch). Supabase's built-in sender only delivers to team members and can't edit templates on this project. Fix (free): connect custom SMTP — Gmail SMTP for dev (app password, ~500/day), Resend + own domain before launch. Then: set the **Site URL** (the web app's address) and change the *Reset password* template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password` (and the *Confirm sign up* link to `…&type=email&next=/` when confirmation is turned on)
+- [ ] **Turn Confirm email back on before launch** (so nobody can sign up with someone else's email). Guest → account upgrade then needs a confirmation step (`updateUser({ email })` sends a link; set the password after) — update both apps' create-account screens
 - [ ] **Manual linking** — enable in Supabase Auth (needed to upgrade a guest to Google/Apple)
 - [ ] **Google OAuth client** — create in Google Cloud, add to Supabase
 - [ ] **Apple Developer account** ($99/yr; needed for Sign in with Apple and the App Store)
 - [ ] **Separate production Supabase project** before launch (current one is dev)
 
-### Testing deferred until email sign-in works
-We skipped email delivery for now and are testing as a seeded dev account, **organizer.test@example.com** ("Test Organizer"), created directly in the dev database. Its sign-in codes are issued by hand (ask Claude for a fresh code); they expire after about an hour and work once. Once real email delivery is set up, test:
-- [ ] Email-code sign-in end to end on web and mobile: request code → email arrives with the 6-digit code → enter it → signed in
-- [ ] A brand-new email sign-up: profile auto-created, display name handled
-- [ ] Wrong, expired and re-sent codes show friendly errors; rate limits behave
+### Testing deferred until email delivery works
+We skipped email delivery for now and test with a seeded dev account, **organizer.test@example.com** ("Test Organizer"), created directly in the dev database, which logs in with a password. Once real email delivery is set up, test:
+- [ ] Forgot password end to end on web and mobile: request → email arrives → link opens `/auth/confirm` → `/reset-password` → new password works on both apps; expired/used links land on "Ask for a new one"
+- [ ] With Confirm email on: sign-up → "Check your email" → link → confirmed → log in; guest → account with confirmation
+- [ ] Rate limits on sign-up, log-in and reset behave
 - [ ] Everything built while using the seeded account (tournament create/edit, roster, teams) with a real email account
 - [ ] Delete the seeded test account (dev project only; never copy it to production)
-- [ ] Remove the dev-only "I already have a code" buttons from sign-in: web (`apps/web/app/sign-in/page.tsx`, only under `next dev`) and mobile (`apps/mobile/src/app/sign-in.tsx`, only in `__DEV__` builds)
 
 ### Features
-- [x] Web sign-in (email code + guest join; session refresh proxy)
+- [x] Web sign-in (guest join; session refresh proxy)
+- [x] Email + password sign-up / log-in / forgot password on web and mobile (replaced email codes, 2027-01-01)
 - [ ] Google / Apple sign-in on mobile and web
-- [ ] Guest → full account upgrade (`linkIdentity` / `updateUser`, then refresh session)
+- [x] Guest → full account upgrade with email + password (web `/create-account`, mobile `(app)/create-account`)
+- [ ] Guest → account with Google/Apple (`linkIdentity`, needs *Manual linking*)
+- [ ] Guest whose email already has an account: today they're told to log in, and their guest trips stay with the guest user. Later: move their memberships across after logging in (see Supabase "Link an anonymous user to an existing account")
 - [x] Claim a roster placeholder when that person joins (web)
 - [x] Mobile join screens: roster picker (`tournament_open_spots` + `join_tournament(p_member_id)`)
 - [ ] Display-name editing for email users (currently only asked when joining)
@@ -300,7 +308,12 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] App icon and splash screen: still Expo defaults (white/blue splash before the ivory app). Until the monogram exists, use ivory `#F7F3EA` with the text logo in green serif (set it in `app.json` via the `expo-splash-screen` config)
 
 ### Security, privacy & legal (pre-launch — flagged by the `security-privacy` agent's checklist)
-- [ ] **In-app account deletion** (App Store rule 5.1.1(v) for any app with account creation)
+- [ ] **In-app account deletion** (App Store rule 5.1.1(v) for any app with account creation). Accounts can now be created in the app (email + password), so this must ship before the App Store submission
+- [ ] CAPTCHA/Turnstile on sign-up, log-in and password reset (not just guest sign-in): Supabase's per-IP rate limits are the only defense against automated sign-ups and password guessing today
+- [ ] Leaked password protection in Supabase Auth (Pro plan) before launch
+- [ ] *Secure password change* in Supabase Auth (asks for a fresh log-in before changing the password), or only allow `/reset-password` for sessions that came from a recovery link. Today any signed-in session can set a new password
+- [ ] Account enumeration: sign-up ("already an account") and guest → account (`email_exists`) reveal whether an email is registered. Accept for dev; before launch rely on CAPTCHA + rate limits, or make the upgrade message generic
+- [ ] Privacy policy / App Privacy label: we now collect name + email for accounts (passwords are hashed by Supabase, never in our tables); list the email provider as a processor once SMTP exists
 - [ ] **Sign in with Apple** whenever Google sign-in ships on iOS (App Store rule 4.8)
 - [ ] **Privacy policy + terms of service** (needed for App Store, CCPA/CPRA; lawyer review)
 - [ ] **App Store privacy "nutrition label"** matching actual data collection

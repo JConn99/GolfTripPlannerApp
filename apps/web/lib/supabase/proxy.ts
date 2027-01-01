@@ -3,7 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@repo/shared";
 
 /** Pages a signed-out visitor may see. Signed-in users are sent home from these. */
-const AUTH_PAGES = ["/sign-in", "/join"];
+const AUTH_PAGES = ["/welcome", "/sign-in", "/sign-up", "/join", "/forgot-password"];
+/** Open to everyone: email links land here signed out and leave signed in. */
+const OPEN_PAGES = ["/auth/confirm"];
 
 /**
  * Refresh the Supabase session on every request and redirect based on it.
@@ -37,9 +39,11 @@ export async function updateSession(request: NextRequest) {
   const signedIn = !!data?.claims;
 
   const { pathname } = request.nextUrl;
-  const onAuthPage = AUTH_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const matches = (pages: string[]) => pages.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (matches(OPEN_PAGES)) return response;
+  const onAuthPage = matches(AUTH_PAGES);
 
-  if (!signedIn && !onAuthPage) return redirectKeepingCookies(request, response, "/sign-in");
+  if (!signedIn && !onAuthPage) return redirectKeepingCookies(request, response, "/welcome");
   if (signedIn && onAuthPage) return redirectKeepingCookies(request, response, "/");
 
   return response;

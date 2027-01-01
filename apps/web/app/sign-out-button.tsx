@@ -14,22 +14,22 @@ export function SignOutButton({ isGuest }: { isGuest: boolean }) {
     if (
       isGuest &&
       !(await confirm({
-        title: "Sign out of guest access?",
+        title: "Log out of guest access?",
         message: "Guest access is tied to this browser. You'll need the join code to join again.",
-        confirmLabel: "Sign out",
+        confirmLabel: "Log out",
       }))
     ) {
       return;
     }
     setLoading(true);
     await createClient().auth.signOut();
-    router.replace("/sign-in");
+    router.replace("/welcome");
     router.refresh();
   }
 
   return (
     <button type="button" className="button link" onClick={onClick} disabled={loading}>
-      {loading ? "Signing out…" : "Sign out"}
+      {loading ? "Logging out…" : "Log out"}
     </button>
   );
 }

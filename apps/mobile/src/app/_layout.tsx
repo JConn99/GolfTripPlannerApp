@@ -42,7 +42,11 @@ function RootNavigator() {
         <Stack.Screen name="(app)" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
+        {/* First screen = where signed-out users land. */}
+        <Stack.Screen name="welcome" />
+        <Stack.Screen name="sign-up" />
         <Stack.Screen name="sign-in" />
+        <Stack.Screen name="forgot-password" />
         <Stack.Screen name="join" />
       </Stack.Protected>
     </Stack>

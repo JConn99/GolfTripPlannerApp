@@ -1,4 +1,5 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import { useState, type PropsWithChildren, type ReactNode } from 'react';
+import { PASSWORD_MAX } from '@repo/shared';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -98,6 +99,55 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         {...props}
         style={[styles.input, props.multiline && styles.multiline]}
       />
+    </>
+  );
+}
+
+/** A password field with a Show/Hide toggle. newPassword: true when setting one (iOS suggests a strong password). */
+export function PasswordField({
+  label = 'Password',
+  value,
+  onChangeText,
+  newPassword,
+  hint,
+  onSubmitEditing,
+}: {
+  label?: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  newPassword?: boolean;
+  hint?: string;
+  onSubmitEditing?: () => void;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.passwordRow}>
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          secureTextEntry={!visible}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete={newPassword ? 'new-password' : 'current-password'}
+          textContentType={newPassword ? 'newPassword' : 'password'}
+          maxLength={PASSWORD_MAX}
+          accessibilityLabel={label}
+          accessibilityHint={hint}
+          onSubmitEditing={onSubmitEditing}
+          placeholderTextColor={colors.muted}
+          style={[styles.input, styles.flex]}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+          onPress={() => setVisible((v) => !v)}
+          style={({ pressed }) => [styles.rowAction, pressed && styles.pressed]}>
+          <Text style={styles.buttonTextAlt}>{visible ? 'Hide' : 'Show'}</Text>
+        </Pressable>
+      </View>
+      {hint ? <Text style={styles.small}>{hint}</Text> : null}
     </>
   );
 }
@@ -347,6 +397,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
+  passwordRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   button: { borderRadius: 10, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
   primary: { backgroundColor: colors.primary },
   primaryPressed: { backgroundColor: colors.primaryPressed },

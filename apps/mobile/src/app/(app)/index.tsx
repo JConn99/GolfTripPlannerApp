@@ -68,11 +68,11 @@ export default function Home() {
       return;
     }
     Alert.alert(
-      'Sign out of guest access?',
+      'Log out of guest access?',
       "Guest access is tied to this device. You'll need the join code to join again.",
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
+        { text: 'Log out', style: 'destructive', onPress: () => signOut() },
       ],
     );
   }
@@ -83,6 +83,16 @@ export default function Home() {
       <Title>{displayName ? `Hi, ${displayName}` : 'Welcome'}</Title>
       <Body muted>{isGuest ? 'Signed in as a guest' : session?.user.email}</Body>
       <ErrorText>{error}</ErrorText>
+
+      {isGuest ? (
+        <Card>
+          <CardTitle>Keep your trips</CardTitle>
+          <CardMeta>
+            Guest access only works on this phone. Create an account to log in anywhere and keep your spot on the roster.
+          </CardMeta>
+          <Button title="Create an account" variant="secondary" onPress={() => router.push('/create-account')} />
+        </Card>
+      ) : null}
 
       <Heading>Your trips</Heading>
       {tournaments.length === 0 ? (
@@ -111,7 +121,7 @@ export default function Home() {
       {userId ? <JoinForm userId={userId} needsName={!displayName} onJoined={load} /> : null}
 
       <View style={styles.spacer} />
-      <Button title="Sign out" variant="link" onPress={onSignOut} />
+      <Button title="Log out" variant="link" onPress={onSignOut} />
     </Screen>
   );
 }

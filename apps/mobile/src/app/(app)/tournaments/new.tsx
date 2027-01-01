@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { TournamentForm } from '@/components/tournament-form';
-import { BackLink, Body, Screen, Title } from '@/components/ui';
+import { BackLink, Body, Button, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 
 export default function NewTournamentScreen() {
@@ -10,7 +10,10 @@ export default function NewTournamentScreen() {
       <BackLink title="Your trips" />
       <Title>Create a trip</Title>
       {isGuest ? (
-        <Body muted>Guests can join trips but can't create them. Sign in with your email to start your own.</Body>
+        <>
+          <Body muted>Guests can join trips but can't create them. Create an account to start your own.</Body>
+          <Button title="Create an account" onPress={() => router.replace('/create-account')} />
+        </>
       ) : (
         <TournamentForm
           mode="create"

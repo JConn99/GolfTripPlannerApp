@@ -30,7 +30,8 @@
 - **What we are:** the organization behind the annual golf trip. We provide the roadmap and the tools (dates, logistics, roster and teams, pairings, group chat, money, live scoring and leaderboards).
 - **What we're not:** a concierge or travel agent. We don't book hotels, flights or tee times. Copy should say everything is *organized*, never suggest that *we* handle every detail personally.
 - **The promise:** one place for the organizer to coordinate everything, and one place for everyone else to see what's happening.
-- **Taglines (Direction, not final):** "The organization behind the annual golf trip." · "Your golf trip, properly organized." · "Make a weekend of it." · "Every detail. Every round." · "The planning, the pairings, the competition, the tradition."
+- **Welcome line (decided 2027-01-01):** **"Your golf trip, organized."** leads the welcome screen (serif), with "Plan the trip, set the teams and follow the scores, all in one place." beneath it. It says "golf" because the name doesn't. (The owner preferred it without "properly".)
+- **Taglines (Direction, not final):** "The organization behind the annual golf trip." · "Your golf trip, organized." · "Make a weekend of it." · "Every detail. Every round." · "The planning, the pairings, the competition, the tradition."
 - **Versus competitors** (Golf Genius, ForeLeft!, Hoofr): simpler, more social, better looking; built for friends, not enterprises. Should never look like generic tournament-management software.
 - **Price stance:** budget-friendly; free for participants, small one-time organizer fee (not final). **Premium feel, approachable price.** The brand looks like a private club; the price doesn't.
 
@@ -39,6 +40,7 @@
 - **Personality (Direction):** *elegant tradition meets the modern social game.* Premium but approachable · traditional but not dated · sophisticated but not stuffy · social and fun · competitive · organized and polished · timeless, not trendy.
 - **Reference points:** traditional private golf clubs, heritage golf culture, premium travel brands, boutique hospitality, modern golf lifestyle brands, classic tournament invitations and scorecards.
 - **Voice:** TBD. Likely: confident and warm, like a well-run clubhouse. Polished, not formal.
+- **Account screens and error messages (decided 2027-01-01):** plain and warm, second person, short, no humor. Say what happened and what to do next ("Wrong email or password.", "There's already an account with that email. Log in instead."). Never blame the user.
 - **Humor:** TBD. How much trash talk / golf humor is on-brand
 - **We say / we don't say:** TBD
 
@@ -50,8 +52,10 @@
 | Organizer | Person who created the trip | Owner, host |
 | Admin | Helper with full access, assigned by the Organizer | Moderator |
 | Participant | A player on the trip | User, member (in UI) |
-| Guest | A participant without a full account | Anonymous |
+| Guest | A participant without a full account. Standard explanation: "Guest access only works on this phone" (web: "in this browser") | Anonymous |
 | Join code | The 6-character code to join a trip | Invite code, tournament code, PIN |
+| Log in / Log out | Getting into and out of an account ("Log in", "Logging out…") | Sign in, sign out (except platform-required labels like "Sign in with Apple" / "Continue with Google") |
+| Create an account | Making a new account (headings and entry points; the submit button may say "Create account") | Sign up, register |
 
 | Player | Everyday UI word for someone on the roster ("Add a player") | (Participant is only the role name) |
 | Spot | A roster name nobody has claimed yet ("pick your spot", "Free up this spot"); status line "Hasn't joined yet" | Placeholder (in UI) |

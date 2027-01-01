@@ -7,9 +7,9 @@ import { supabase } from '@/lib/supabase';
 import { formatDateRange, JOIN_CODE_LENGTH, normalizeJoinCode } from '@repo/shared';
 
 // No stack header (it didn't render reliably in Expo Go), so the screen has its own way back.
-function backToSignIn() {
+function backToWelcome() {
   if (router.canGoBack()) router.back();
-  else router.replace('/sign-in');
+  else router.replace('/welcome');
 }
 
 type Preview = { name: string; start_date: string | null; end_date: string | null; location: string | null };
@@ -86,7 +86,7 @@ export default function JoinAsGuest() {
         />
         <ErrorText>{error}</ErrorText>
         <Button title="Continue" onPress={onLookUp} loading={loading} disabled={joinCode.length !== JOIN_CODE_LENGTH} />
-        <Button title="Back to sign in" variant="link" onPress={backToSignIn} />
+        <Button title="Back" variant="link" onPress={backToWelcome} />
       </Screen>
     );
   }
