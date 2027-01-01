@@ -28,10 +28,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          # No `cache: npm`: it runs npm inside the repo before the pinned npm below is installed,
+          # and npm refuses to run there with the wrong version (devEngines in package.json).
 
-      # package.json pins npm via devEngines.
-      - run: npm install -g npm@11.12.1
+      # package.json pins npm via devEngines. Install it from outside the repo for the same reason.
+      - name: Use the pinned npm
+        working-directory: ${{ runner.temp }}
+        run: npm install -g npm@11.12.1
 
       - run: npm ci
 

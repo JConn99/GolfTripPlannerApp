@@ -278,9 +278,9 @@ select lives_ok(
      select '10000000-0000-0000-0000-000000000001', 'Team ' || n, n from generate_series(1, 8) as n $$,
   'An admin can create up to 8 teams'
 );
-select throws_like(
+select throws_ok(
   $$ insert into public.teams (tournament_id, name) values ('10000000-0000-0000-0000-000000000001', 'Team 9') $$,
-  '%at most 8 teams%',
+  '23514', 'A tournament can have at most 8 teams',
   'A ninth team is refused'
 );
 select throws_like(
