@@ -1,0 +1,75 @@
+# Runs on every pull request and on pushes to main.
+# - checks: type checks, lint, unit tests, web production build
+# - database: applies every migration to a throwaway local Supabase database and runs the permission tests
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Keep this workflow secret-free: no repository secrets, no deploys, and never `pull_request_target`
+# (fork PRs then run with a read-only token and nothing to steal).
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Type checks, lint, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          # No `cache: npm`: it runs npm inside the repo before the pinned npm below is installed,
+          # and npm refuses to run there with the wrong version (devEngines in package.json).
+
+      # package.json pins npm via devEngines. Install it from outside the repo for the same reason.
+      - name: Use the pinned npm
+        working-directory: ${{ runner.temp }}
+        run: npm install -g npm@11.12.1
+
+      - run: npm ci
+
+      - name: Generate Expo route types (needed by the mobile type check)
+        run: npm run typegen -w mobile
+
+      - name: Type checks
+        run: npx turbo run check-types
+
+      - name: Lint
+        run: npx turbo run lint
+
+      - name: Unit tests
+        run: npx turbo run test
+
+      - name: Web production build
+        run: npm run build -w web
+        env:
+          # Placeholders: the build doesn't call Supabase; real values only matter at runtime.
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+
+  database:
+    name: Database permission tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+
+      - name: Start a local database with every migration applied
+        run: supabase db start
+
+      - name: Run the permission tests (pgTAP)
+        run: supabase test db
