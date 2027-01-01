@@ -301,5 +301,5 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] Mobile linting: `eslint-config-expo` crashes on the repo-wide TypeScript 7, so mobile has no lint step
 - [ ] Anonymous sign-in abuse protection (CAPTCHA/Turnstile) and periodic cleanup of stale anonymous users
 - [ ] Run the mobile app on a simulator/device as part of checks (no Xcode on the main dev machine yet; Expo Go on an iPhone works for manual testing)
-- [ ] `next dev` writes `apps/web/AGENTS.md` and `apps/web/CLAUDE.md` (Next.js agent notes). They've been left untracked; decide whether to commit them (Next's own advice) or add them to `.gitignore`
+- [x] `apps/web/AGENTS.md` and `apps/web/CLAUDE.md` (Next.js agent notes written by `next dev`): committed (decided 2027-01-01). `next dev` may rewrite them after Next upgrades; commit those changes too. Keep `experimental.agentFeedback` off (it would send reports to Vercel)
 - [ ] Automated tests: the API/page checks run so far are throwaway scripts. Turn them into a repeatable test suite (e.g. against a Supabase branch or local stack) before the app grows much more
