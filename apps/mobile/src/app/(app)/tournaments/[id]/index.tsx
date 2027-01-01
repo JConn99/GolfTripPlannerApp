@@ -17,6 +17,7 @@ import {
   CardMeta,
   CardTitle,
   colors,
+  fonts,
   ErrorText,
   Heading,
   ListRow,
@@ -42,8 +43,8 @@ export default function TournamentScreen() {
   if (notFound) {
     return (
       <Screen>
-        <BackLink title="Your tournaments" />
-        <Title>Tournament not found</Title>
+        <BackLink title="Your trips" />
+        <Title>Trip not found</Title>
         <Body muted>It may have been deleted, or you're no longer on its roster.</Body>
       </Screen>
     );
@@ -51,7 +52,7 @@ export default function TournamentScreen() {
   if (!data) {
     return (
       <Screen>
-        <BackLink title="Your tournaments" />
+        <BackLink title="Your trips" />
         {error ? <ErrorText>{error}</ErrorText> : <Loading />}
       </Screen>
     );
@@ -65,7 +66,7 @@ export default function TournamentScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <BackLink title="Your tournaments" />
+      <BackLink title="Your trips" />
       <Title>{tournament.name}</Title>
       {details ? <Body muted>{details}</Body> : null}
       {tournament.description ? <Body>{tournament.description}</Body> : null}
@@ -90,7 +91,7 @@ export default function TournamentScreen() {
             title="Share join code"
             variant="link"
             onPress={() =>
-              Share.share({ message: `Join ${tournament.name} on Golf Trip Planner. Your join code: ${tournament.join_code}` }).catch(() => {})
+              Share.share({ message: `Join ${tournament.name} on The Annual. Your join code: ${tournament.join_code}` }).catch(() => {})
             }
           />
         </Card>
@@ -228,9 +229,9 @@ function LeaveOrDelete({
       ? await confirm(
           `Delete "${tournamentName}"?`,
           "This removes it for everyone, including the roster and teams. It can't be undone.",
-          'Delete',
+          'Delete trip',
         )
-      : await confirm(`Leave "${tournamentName}"?`, "You'll need the join code to get back in.", 'Leave');
+      : await confirm(`Leave "${tournamentName}"?`, "You'll need the join code to get back in.", 'Leave trip');
     if (!ok) return;
     setError(null);
     setLoading(true);
@@ -249,7 +250,7 @@ function LeaveOrDelete({
     <>
       <ErrorText>{error}</ErrorText>
       <Button
-        title={isOrganizer ? 'Delete tournament' : 'Leave tournament'}
+        title={isOrganizer ? 'Delete trip' : 'Leave trip'}
         variant="danger"
         onPress={onPress}
         loading={loading}
@@ -259,9 +260,9 @@ function LeaveOrDelete({
 }
 
 const styles = StyleSheet.create({
-  joinCode: { fontSize: 32, fontWeight: '700', letterSpacing: 4, color: colors.text, marginVertical: 4 },
+  joinCode: { fontSize: 32, fontFamily: fonts.bold, letterSpacing: 4, color: colors.text, marginVertical: 4, fontVariant: ['tabular-nums'] },
   muted: { color: colors.muted },
-  cardTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  player: { fontSize: 15, color: colors.text, marginTop: 2 },
+  cardTitle: { fontSize: 17, fontFamily: fonts.semibold, color: colors.text },
+  player: { fontSize: 15, fontFamily: fonts.body, color: colors.text, marginTop: 2 },
   spacer: { flexGrow: 1, minHeight: 24 },
 });

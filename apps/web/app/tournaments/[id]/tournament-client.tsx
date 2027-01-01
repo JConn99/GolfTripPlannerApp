@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { errorMessage, formatDateRange, type TournamentDetails } from "@repo/shared";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "../../confirm-dialog";
 import { TournamentForm } from "../tournament-form";
 
 /** The tournament's name and details, with an Edit form for the Organizer and Admins. */
@@ -73,14 +74,21 @@ export function LeaveOrDelete({
   isOrganizer: boolean;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onClick() {
-    const question = isOrganizer
-      ? `Delete "${tournamentName}"?\n\nThis removes it for everyone, including the roster and teams. It can't be undone.`
-      : `Leave "${tournamentName}"?\n\nYou'll need the join code to get back in.`;
-    if (!window.confirm(question)) return;
+    const ok = await confirm(
+      isOrganizer
+        ? {
+            title: `Delete "${tournamentName}"?`,
+            message: "This removes it for everyone, including the roster and teams. It can't be undone.",
+            confirmLabel: "Delete trip",
+          }
+        : { title: `Leave "${tournamentName}"?`, message: "You'll need the join code to get back in.", confirmLabel: "Leave trip" },
+    );
+    if (!ok) return;
 
     setError(null);
     setLoading(true);
@@ -101,7 +109,7 @@ export function LeaveOrDelete({
     <>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" className="button link danger" onClick={onClick} disabled={loading}>
-        {isOrganizer ? (loading ? "Deleting…" : "Delete tournament") : loading ? "Leaving…" : "Leave tournament"}
+        {isOrganizer ? (loading ? "Deleting…" : "Delete trip") : loading ? "Leaving…" : "Leave trip"}
       </button>
     </>
   );

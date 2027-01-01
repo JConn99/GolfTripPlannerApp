@@ -56,7 +56,7 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
     <main className="page">
       <div className="panel">
         <Link href="/" className="back-link">
-          ← Your tournaments
+          ← Your trips
         </Link>
 
         {/* Pass only display fields to the browser: the join code goes to Organizer/Admins only. */}

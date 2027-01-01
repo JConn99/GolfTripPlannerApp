@@ -16,15 +16,31 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, type Href } from 'expo-router';
 
+/** Brand palette (docs/BRAND.md §5); same values as the web's globals.css. */
 export const colors = {
-  green: '#1f6f43',
-  greenDark: '#16532f',
-  text: '#1a1a1a',
-  muted: '#6b6b6b',
-  border: '#d6d6d6',
-  danger: '#b3261e',
-  background: '#ffffff',
-  surface: '#f4f6f4',
+  primary: '#173C32', // clubhouse green: buttons, links, headings
+  primaryPressed: '#0E2720',
+  onPrimary: '#F7F3EA', // text on primary buttons
+  text: '#1E1F1C',
+  muted: '#625B4E', // secondary text, 5.2:1 even on surface
+  border: '#A8A18F', // muted stone: dividers only, never text
+  inputBorder: '#857D6C', // form control outlines, 3:1+
+  inputBackground: '#FFFDF8',
+  danger: '#B3261E', // errors and destructive actions
+  dangerPressed: '#8F1E18',
+  onDanger: '#FFFFFF',
+  background: '#F7F3EA', // light warm ivory page
+  surface: '#E9E1D1', // brand warm ivory: cards
+};
+
+/** Brand type: Libre Caslon for the name and headings, Inter for everything else (loaded in app/_layout.tsx). */
+export const fonts = {
+  heading: 'LibreCaslonText_700Bold',
+  headingRegular: 'LibreCaslonText_400Regular',
+  body: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
 };
 
 /** Pass onRefresh to enable pull-to-refresh. */
@@ -40,13 +56,22 @@ export function Screen({
           contentContainerStyle={styles.screen}
           keyboardShouldPersistTaps="handled"
           refreshControl={
-            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined
+            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined
           }
         >
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+/** Text logo until the real wordmark exists (BRAND.md §5). large: the sign-in screen's title. */
+export function Wordmark({ large }: { large?: boolean }) {
+  return (
+    <Text style={large ? styles.wordmarkLarge : styles.wordmark} accessibilityRole={large ? 'header' : undefined}>
+      The Annual
+    </Text>
   );
 }
 
@@ -102,11 +127,12 @@ export function Button({
         variant === 'primary' && styles.primary,
         variant === 'secondary' && styles.secondary,
         (variant === 'link' || variant === 'danger') && styles.link,
-        pressed && styles.pressed,
+        // Primary darkens when pressed (brand pressed shade); the others fade.
+        pressed && (variant === 'primary' ? styles.primaryPressed : styles.pressed),
         inactive && styles.inactive,
       ]}>
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#fff' : colors.green} />
+        <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.primary} />
       ) : (
         <Text style={[styles.buttonText, variant !== 'primary' && styles.buttonTextAlt, variant === 'danger' && styles.danger]}>
           {title}
@@ -202,7 +228,7 @@ export function SwitchRow({ label, value, onValueChange }: { label: string; valu
   return (
     <View style={styles.switchRow}>
       <Text style={[styles.body, styles.flex]}>{label}</Text>
-      <Switch value={value} onValueChange={onValueChange} trackColor={{ true: colors.green }} accessibilityLabel={label} />
+      <Switch value={value} onValueChange={onValueChange} trackColor={{ true: colors.primary }} accessibilityLabel={label} />
     </View>
   );
 }
@@ -295,7 +321,7 @@ export function BackLink({ title = 'Back', fallback = '/' }: { title?: string; f
 export function Loading() {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator color={colors.green} />
+      <ActivityIndicator color={colors.primary} />
     </View>
   );
 }
@@ -304,35 +330,40 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   screen: { padding: 24, gap: 12, flexGrow: 1 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text, marginBottom: 4 },
-  body: { fontSize: 16, color: colors.text, lineHeight: 22 },
+  title: { fontSize: 30, lineHeight: 36, fontFamily: fonts.heading, color: colors.primary, marginBottom: 4 },
+  body: { fontSize: 16, fontFamily: fonts.body, color: colors.text, lineHeight: 22 },
   muted: { color: colors.muted },
-  error: { color: colors.danger, fontSize: 15 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginTop: 8 },
+  error: { color: colors.danger, fontSize: 15, fontFamily: fonts.medium },
+  label: { fontSize: 14, fontFamily: fonts.semibold, color: colors.text, marginTop: 8 },
   input: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.inputBackground,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 17,
+    fontFamily: fonts.body,
     color: colors.text,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
   button: { borderRadius: 10, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
-  primary: { backgroundColor: colors.green },
-  secondary: { borderWidth: 1, borderColor: colors.green },
+  primary: { backgroundColor: colors.primary },
+  primaryPressed: { backgroundColor: colors.primaryPressed },
+  secondary: { borderWidth: 1, borderColor: colors.primary },
   link: { minHeight: 44, paddingVertical: 8 },
   pressed: { opacity: 0.8 },
   inactive: { opacity: 0.5 },
-  buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },
-  buttonTextAlt: { color: colors.green, fontSize: 17, fontWeight: '600' },
+  buttonText: { color: colors.onPrimary, fontSize: 17, fontFamily: fonts.semibold },
+  buttonTextAlt: { color: colors.primary, fontSize: 17, fontFamily: fonts.semibold },
   danger: { color: colors.danger },
-  heading: { fontSize: 20, fontWeight: '700', color: colors.text, marginTop: 20 },
-  small: { fontSize: 14, color: colors.muted, lineHeight: 20 },
+  heading: { fontSize: 20, lineHeight: 26, fontFamily: fonts.heading, color: colors.primary, marginTop: 20 },
+  wordmark: { fontSize: 15, fontFamily: fonts.headingRegular, letterSpacing: 2.7, textTransform: 'uppercase', color: colors.primary },
+  wordmarkLarge: { fontSize: 34, lineHeight: 42, fontFamily: fonts.headingRegular, letterSpacing: 2, color: colors.primary },
+  small: { fontSize: 14, fontFamily: fonts.body, color: colors.muted, lineHeight: 20 },
   card: { backgroundColor: colors.surface, borderRadius: 12, padding: 16, gap: 4 },
-  cardTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  cardMeta: { fontSize: 14, color: colors.muted },
+  cardTitle: { fontSize: 17, fontFamily: fonts.semibold, color: colors.text },
+  cardMeta: { fontSize: 14, fontFamily: fonts.body, color: colors.muted },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -351,11 +382,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.inputBorder,
   },
-  chipSelected: { borderColor: colors.green, backgroundColor: colors.surface },
-  chipText: { fontSize: 16, color: colors.text },
-  chipTextSelected: { color: colors.green, fontWeight: '600' },
+  chipSelected: { borderColor: colors.primary, backgroundColor: colors.surface },
+  chipText: { fontSize: 16, fontFamily: fonts.body, color: colors.text },
+  chipTextSelected: { color: colors.primary, fontFamily: fonts.semibold },
   dot: { width: 12, height: 12, borderRadius: 6 },
   swatchRing: { padding: 3, borderRadius: 24, borderWidth: 2, borderColor: 'transparent' },
   swatch: { width: 38, height: 38, borderRadius: 19 },

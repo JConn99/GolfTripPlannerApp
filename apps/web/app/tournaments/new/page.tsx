@@ -14,12 +14,12 @@ export default async function NewTournamentPage() {
     <main className="page">
       <div className="panel">
         <Link href="/" className="back-link">
-          ← Your tournaments
+          ← Your trips
         </Link>
-        <h1>Create a tournament</h1>
+        <h1>Create a trip</h1>
         {isGuest ? (
           <p className="muted">
-            Guests can join tournaments but can&apos;t create them. Sign in with your email to start your own.
+            Guests can join trips but can&apos;t create them. Sign in with your email to start your own.
           </p>
         ) : (
           <TournamentForm mode="create" />

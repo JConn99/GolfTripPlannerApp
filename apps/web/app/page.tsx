@@ -32,16 +32,17 @@ export default async function HomePage() {
   return (
     <main className="page">
       <div className="panel">
+        <span className="wordmark">The Annual</span>
         <h1>{displayName ? `Hi, ${displayName}` : "Welcome"}</h1>
         <p className="muted">{isGuest ? "Signed in as a guest" : claims.email}</p>
         {loadError && <p className="error" role="alert">Couldn&apos;t load your data: {loadError.message}</p>}
 
-        <h2>Your tournaments</h2>
+        <h2>Your trips</h2>
         {tournaments.length === 0 ? (
           <p className="muted">
             {isGuest
-              ? "You're not in any tournaments yet. Ask your organizer for the join code."
-              : "You're not in any tournaments yet. Start one, or join with your organizer's join code."}
+              ? "You're not on any trips yet. Ask your organizer for the join code."
+              : "You're not on any trips yet. Start one, or join with your organizer's join code."}
           </p>
         ) : (
           tournaments.map(({ role, tournament }) => (
@@ -56,11 +57,11 @@ export default async function HomePage() {
         )}
         {!isGuest && (
           <Link href="/tournaments/new" className="button">
-            Create a tournament
+            Create a trip
           </Link>
         )}
 
-        <h2>Join a tournament</h2>
+        <h2>Join a trip</h2>
         <JoinForm userId={userId} needsName={!displayName} />
 
         <div className="spacer" />

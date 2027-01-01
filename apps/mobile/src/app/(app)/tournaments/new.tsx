@@ -7,10 +7,10 @@ export default function NewTournamentScreen() {
   const { isGuest } = useAuth();
   return (
     <Screen>
-      <BackLink title="Your tournaments" />
-      <Title>Create a tournament</Title>
+      <BackLink title="Your trips" />
+      <Title>Create a trip</Title>
       {isGuest ? (
-        <Body muted>Guests can join tournaments but can't create them. Sign in with your email to start your own.</Body>
+        <Body muted>Guests can join trips but can't create them. Sign in with your email to start your own.</Body>
       ) : (
         <TournamentForm
           mode="create"

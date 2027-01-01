@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Body, Button, ErrorText, Field, Screen, Title } from '@/components/ui';
+import { Body, Button, ErrorText, Field, Screen, Wordmark } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { EMAIL_PATTERN, normalizeEmailCode } from '@repo/shared';
 
@@ -35,7 +35,7 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <Title>Golf Trip Planner</Title>
+      <Wordmark large />
       <Body muted>Sign in to plan your trip, see your team and follow the scores.</Body>
 
       {!codeSent ? (

@@ -48,7 +48,7 @@ export default function SignInPage() {
   return (
     <main className="page">
       <div className="panel">
-        <h1>Golf Trip Planner</h1>
+        <h1 className="wordmark">The Annual</h1>
         <p className="muted">Sign in to plan your trip, see your team and follow the scores.</p>
 
         {!codeSent ? (

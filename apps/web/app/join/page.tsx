@@ -32,7 +32,7 @@ export default function JoinAsGuestPage() {
       ]);
       if (previewResult.error) throw previewResult.error;
       if (!previewResult.data?.length) {
-        setError("No tournament found with that code. Check it with your organizer.");
+        setError("No trip found with that code. Check it with your organizer.");
         return;
       }
       setSpots(spotsResult.data ?? []);
@@ -87,8 +87,9 @@ export default function JoinAsGuestPage() {
     return (
       <main className="page">
         <div className="panel">
+          <span className="wordmark">The Annual</span>
           <h1>Enter your join code</h1>
-          <p className="muted">Your organizer can find the 6-character join code on the tournament page.</p>
+          <p className="muted">Your organizer can find the 6-character join code on the trip page.</p>
           <form onSubmit={onLookUp}>
             <label>
               Join code
@@ -120,6 +121,7 @@ export default function JoinAsGuestPage() {
   return (
     <main className="page">
       <div className="panel">
+        <span className="wordmark">The Annual</span>
         <h1>Join {preview.name}?</h1>
         {details && <p className="muted">{details}</p>}
         {spots.length > 0 && !notListed ? (
@@ -151,7 +153,7 @@ export default function JoinAsGuestPage() {
             </label>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="button" disabled={loading || !name.trim()}>
-              {loading ? "Joining…" : "Join tournament"}
+              {loading ? "Joining…" : "Join trip"}
             </button>
             {spots.length > 0 && (
               <button type="button" className="button link" onClick={() => setNotListed(false)} disabled={loading}>

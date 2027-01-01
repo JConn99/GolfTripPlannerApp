@@ -3,7 +3,7 @@ import { Alert, AppState, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { DISPLAY_NAME_MAX, JOIN_CODE_LENGTH, normalizeJoinCode, roleLabel } from '@repo/shared';
 import { SpotPicker, type OpenSpot } from '@/components/spot-picker';
-import { Body, Button, Card, CardMeta, CardTitle, ErrorText, Field, Heading, Screen, Title } from '@/components/ui';
+import { Body, Button, Card, CardMeta, CardTitle, ErrorText, Field, Heading, Screen, Title, Wordmark } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
@@ -79,16 +79,17 @@ export default function Home() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      <Wordmark />
       <Title>{displayName ? `Hi, ${displayName}` : 'Welcome'}</Title>
       <Body muted>{isGuest ? 'Signed in as a guest' : session?.user.email}</Body>
       <ErrorText>{error}</ErrorText>
 
-      <Heading>Your tournaments</Heading>
+      <Heading>Your trips</Heading>
       {tournaments.length === 0 ? (
         <Body muted>
           {isGuest
-            ? "You're not in any tournaments yet. Ask your organizer for the join code."
-            : "You're not in any tournaments yet. Start one, or join with your organizer's join code."}
+            ? "You're not on any trips yet. Ask your organizer for the join code."
+            : "You're not on any trips yet. Start one, or join with your organizer's join code."}
         </Body>
       ) : (
         tournaments.map(({ role, tournament }) => (
@@ -104,9 +105,9 @@ export default function Home() {
           </Card>
         ))
       )}
-      {!isGuest ? <Button title="Create a tournament" onPress={() => router.push('/tournaments/new')} /> : null}
+      {!isGuest ? <Button title="Create a trip" onPress={() => router.push('/tournaments/new')} /> : null}
 
-      <Heading>Join a tournament</Heading>
+      <Heading>Join a trip</Heading>
       {userId ? <JoinForm userId={userId} needsName={!displayName} onJoined={load} /> : null}
 
       <View style={styles.spacer} />
@@ -219,7 +220,7 @@ function JoinForm({ userId, needsName, onJoined }: { userId: string; needsName: 
       ) : null}
       <ErrorText>{error}</ErrorText>
       <Button
-        title={spots === null ? 'Continue' : 'Join tournament'}
+        title={spots === null ? 'Continue' : 'Join trip'}
         onPress={onContinue}
         loading={loading}
         disabled={joinCode.length !== JOIN_CODE_LENGTH || (askName && !name.trim())}

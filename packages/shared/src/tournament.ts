@@ -39,7 +39,7 @@ export type TournamentDetailsInput = {
 
 /** Validate form input; returns a user-facing message, or null when it's fine. */
 export function validateTournamentDetails(input: TournamentDetailsInput): string | null {
-  if (!input.name.trim()) return 'Give the tournament a name.';
+  if (!input.name.trim()) return 'Give the trip a name.';
   if (input.name.trim().length > TOURNAMENT_NAME_MAX) return `Keep the name under ${TOURNAMENT_NAME_MAX} characters.`;
   if (input.endDate && !input.startDate) return 'Add a start date too.';
   if (input.startDate && input.endDate && input.endDate < input.startDate) return 'The end date is before the start date.';

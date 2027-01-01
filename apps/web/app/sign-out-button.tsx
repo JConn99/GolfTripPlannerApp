@@ -3,17 +3,21 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "./confirm-dialog";
 
 export function SignOutButton({ isGuest }: { isGuest: boolean }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [loading, setLoading] = useState(false);
 
   async function onClick() {
     if (
       isGuest &&
-      !window.confirm(
-        "Sign out of guest access?\n\nGuest access is tied to this browser. You'll need the tournament code to join again.",
-      )
+      !(await confirm({
+        title: "Sign out of guest access?",
+        message: "Guest access is tied to this browser. You'll need the join code to join again.",
+        confirmLabel: "Sign out",
+      }))
     ) {
       return;
     }
