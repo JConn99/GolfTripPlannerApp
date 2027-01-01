@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
-import { Body, Button, colors, ErrorText, Field, Screen, Title } from '@/components/ui';
+import { Alert, AppState, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { DISPLAY_NAME_MAX, JOIN_CODE_LENGTH, normalizeJoinCode, roleLabel } from '@repo/shared';
+import { SpotPicker, type OpenSpot } from '@/components/spot-picker';
+import { Body, Button, Card, CardMeta, CardTitle, ErrorText, Field, Heading, Screen, Title } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { JOIN_CODE_LENGTH, normalizeJoinCode } from '@repo/shared';
 
 type MyTournament = {
   role: 'organizer' | 'admin' | 'participant';
@@ -15,9 +17,6 @@ export default function Home() {
   const userId = session?.user.id;
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [tournaments, setTournaments] = useState<MyTournament[]>([]);
-  const [nameInput, setNameInput] = useState('');
-  const [joinCode, setJoinCode] = useState('');
-  const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -40,9 +39,14 @@ export default function Home() {
     setTournaments(memberships.data);
   }, [userId]);
 
+  // Reload when coming back to this screen (e.g. after deleting or leaving a tournament)...
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+  // ...and when the app returns to the foreground (e.g. a tournament created on the web).
   useEffect(() => {
-    load();
-    // Pick up changes made elsewhere (e.g. a tournament created on the web) when the app comes back to the foreground.
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') load();
     });
@@ -55,26 +59,6 @@ export default function Home() {
       await load();
     } finally {
       setRefreshing(false);
-    }
-  }
-
-  async function onJoin() {
-    setError(null);
-    setJoining(true);
-    try {
-      const name = displayName ?? nameInput.trim();
-      if (!displayName) {
-        const { error: profileError } = await supabase.from('profiles').update({ display_name: name }).eq('id', userId!);
-        if (profileError) throw profileError;
-      }
-      const { error: joinError } = await supabase.rpc('join_tournament', { p_join_code: joinCode, p_display_name: name });
-      if (joinError) throw joinError;
-      setJoinCode('');
-      await load();
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setJoining(false);
     }
   }
 
@@ -97,41 +81,33 @@ export default function Home() {
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Title>{displayName ? `Hi, ${displayName}` : 'Welcome'}</Title>
       <Body muted>{isGuest ? 'Signed in as a guest' : session?.user.email}</Body>
+      <ErrorText>{error}</ErrorText>
 
-      <Text style={styles.section}>Your tournaments</Text>
+      <Heading>Your tournaments</Heading>
       {tournaments.length === 0 ? (
-        <Body muted>You're not in any tournaments yet. Ask your organizer for a code.</Body>
+        <Body muted>
+          {isGuest
+            ? "You're not in any tournaments yet. Ask your organizer for the join code."
+            : "You're not in any tournaments yet. Start one, or join with your organizer's join code."}
+        </Body>
       ) : (
         tournaments.map(({ role, tournament }) => (
-          <View key={tournament.id} style={styles.card}>
-            <Text style={styles.cardTitle}>{tournament.name}</Text>
-            <Text style={styles.cardMeta}>
-              {role[0].toUpperCase() + role.slice(1)}
-              {role !== 'participant' ? ` · Code ${tournament.join_code}` : ''}
-            </Text>
-          </View>
+          <Card
+            key={tournament.id}
+            onPress={() => router.push({ pathname: '/tournaments/[id]', params: { id: tournament.id } })}
+            accessibilityLabel={`Open ${tournament.name}`}>
+            <CardTitle>{tournament.name}</CardTitle>
+            <CardMeta>
+              {roleLabel(role)}
+              {role !== 'participant' ? ` · Join code ${tournament.join_code}` : ''}
+            </CardMeta>
+          </Card>
         ))
       )}
+      {!isGuest ? <Button title="Create a tournament" onPress={() => router.push('/tournaments/new')} /> : null}
 
-      <Text style={styles.section}>Join a tournament</Text>
-      {!displayName ? (
-        <Field label="Your name" value={nameInput} onChangeText={setNameInput} placeholder="How the group knows you" maxLength={80} />
-      ) : null}
-      <Field
-        label="Join code"
-        value={joinCode}
-        onChangeText={(text) => setJoinCode(normalizeJoinCode(text))}
-        placeholder="ABC234"
-        autoCapitalize="characters"
-        autoCorrect={false}
-      />
-      <ErrorText>{error}</ErrorText>
-      <Button
-        title="Join"
-        onPress={onJoin}
-        loading={joining}
-        disabled={joinCode.length !== JOIN_CODE_LENGTH || (!displayName && !nameInput.trim())}
-      />
+      <Heading>Join a tournament</Heading>
+      {userId ? <JoinForm userId={userId} needsName={!displayName} onJoined={load} /> : null}
 
       <View style={styles.spacer} />
       <Button title="Sign out" variant="link" onPress={onSignOut} />
@@ -139,10 +115,119 @@ export default function Home() {
   );
 }
 
+/**
+ * Join another tournament by code. If the organizer added names to the roster,
+ * the joiner first picks theirs.
+ */
+function JoinForm({ userId, needsName, onJoined }: { userId: string; needsName: boolean; onJoined: () => Promise<void> }) {
+  const [name, setName] = useState('');
+  const [joinCode, setJoinCode] = useState('');
+  // null = code not checked yet; [] = no open spots (or "I'm not listed")
+  const [spots, setSpots] = useState<OpenSpot[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function reset() {
+    setJoinCode('');
+    setSpots(null);
+    setName('');
+    setError(null);
+  }
+
+  /** Join as a new player, or into a picked roster spot. */
+  async function join(spot: OpenSpot | null) {
+    setError(null);
+    setLoading(true);
+    try {
+      const displayName = spot ? spot.display_name : name.trim();
+      // Save a profile name only for "I'm not listed": a picked spot's name was typed by the organizer.
+      if (needsName && !spot) {
+        const { error } = await supabase.from('profiles').update({ display_name: displayName }).eq('id', userId);
+        if (error) throw error;
+      }
+      const { error } = await supabase.rpc('join_tournament', {
+        p_join_code: joinCode,
+        ...(needsName && !spot ? { p_display_name: displayName } : {}),
+        ...(spot ? { p_member_id: spot.member_id } : {}),
+      });
+      if (error) throw error;
+      reset();
+      await onJoined();
+    } catch (e) {
+      setError(errorMessage(e));
+      if (spot) {
+        // Someone may have taken the spot: refresh the list.
+        const { data } = await supabase.rpc('tournament_open_spots', { p_join_code: joinCode });
+        setSpots(data ?? []);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onContinue() {
+    if (spots !== null) return join(null); // "I'm not listed", or no open spots
+    setError(null);
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.rpc('tournament_open_spots', { p_join_code: joinCode });
+      if (error) throw error;
+      setSpots(data);
+      // No roster names to pick from: join straight away unless we still need a name.
+      if (data.length === 0 && !needsName) await join(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (spots && spots.length > 0) {
+    return (
+      <>
+        <SpotPicker spots={spots} disabled={loading} onPick={join} onNotListed={() => setSpots([])} />
+        <ErrorText>{error}</ErrorText>
+        <Button title="Use a different code" variant="link" onPress={reset} disabled={loading} />
+      </>
+    );
+  }
+
+  const askName = needsName && spots !== null;
+  return (
+    <>
+      <Field
+        label="Join code"
+        value={joinCode}
+        onChangeText={(text) => {
+          setJoinCode(normalizeJoinCode(text));
+          setSpots(null);
+        }}
+        placeholder="ABC234"
+        autoCapitalize="characters"
+        autoCorrect={false}
+      />
+      {askName ? (
+        <Field
+          label="Your name"
+          value={name}
+          onChangeText={setName}
+          placeholder="How the group knows you"
+          autoComplete="name"
+          maxLength={DISPLAY_NAME_MAX}
+          autoFocus
+        />
+      ) : null}
+      <ErrorText>{error}</ErrorText>
+      <Button
+        title={spots === null ? 'Continue' : 'Join tournament'}
+        onPress={onContinue}
+        loading={loading}
+        disabled={joinCode.length !== JOIN_CODE_LENGTH || (askName && !name.trim())}
+      />
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
-  section: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 20 },
-  card: { backgroundColor: colors.surface, borderRadius: 12, padding: 16, gap: 4 },
-  cardTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  cardMeta: { fontSize: 14, color: colors.muted },
   spacer: { flexGrow: 1, minHeight: 24 },
 });

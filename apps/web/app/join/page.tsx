@@ -87,8 +87,8 @@ export default function JoinAsGuestPage() {
     return (
       <main className="page">
         <div className="panel">
-          <h1>Enter your code</h1>
-          <p className="muted">Your organizer can find the 6-character code in the tournament settings.</p>
+          <h1>Enter your join code</h1>
+          <p className="muted">Your organizer can find the 6-character join code on the tournament page.</p>
           <form onSubmit={onLookUp}>
             <label>
               Join code

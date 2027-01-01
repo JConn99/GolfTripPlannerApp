@@ -6,13 +6,11 @@
 
 - **Working name:** The Annual (placeholder; see `docs/BRAND.md`). The UI still says "Golf Trip Planner" until the brand-styling PR.
 - **Web:** tournament setup is complete: create/edit/delete a tournament, roster (players added before they join, handicaps, Admins), claiming a roster spot when joining, and teams with captains.
-- **Mobile (iOS app):** only sign-in (email code + guest join), a home screen listing your tournaments, and join by code. **None of the tournament setup screens exist on mobile yet**, and mobile joiners can't claim roster spots.
-- **Mobile tested on an iPhone via Expo Go (2026-12-31):** sign-in with the seeded account, home screen and join by code all work. Small fixes from that session: a "Back to sign in" link on the guest join screen, consistent "join code" wording (matches the web), and the home screen refreshes on pull-down and when the app returns to the foreground.
+- **Mobile (iOS app):** at parity with the web: sign-in (email code + guest join), home screen, create/edit/delete/leave a tournament, roster, teams, and the "Are you on the roster?" picker when joining (signed in or as a guest). Tested in Expo Go on an iPhone.
 - **Next up (options, roughly in recommended order):**
-  1. Brand styling on web: The Annual's palette, typography and name; styled confirm dialog. Small, and easier before more screens exist.
-  2. Mobile tournament setup: tournament page, create/edit, roster, claiming spots on join, teams (mirror the web; reuse `packages/shared` helpers).
-  3. Email delivery setup (owner task, ~10 min in Supabase; unblocks real sign-ins and the deferred-testing list in the Backlog).
-  4. Next MVP feature: group chat or finances (scoring is on hold, see Open Questions).
+  1. Brand styling on web **and mobile**: The Annual's palette, typography and name; styled confirm dialog on web. Easier before more screens exist.
+  2. Email delivery setup (owner task, ~10 min in Supabase; unblocks real sign-ins and the deferred-testing list in the Backlog).
+  3. Next MVP feature: group chat or finances (scoring is on hold, see Open Questions).
 - **How we work:** build on a branch → run the review gates (CLAUDE.md) → fix findings → owner approves → commit, push, open PR → owner merges on GitHub → `git checkout main && git pull`.
 
 ---
@@ -136,6 +134,14 @@ GolfTripPlannerApp/
 - **Email:** 6-digit code (`signInWithOtp` → `verifyOtp`), no deep links needed
 - **Guest:** code → preview → name → `signInAnonymously` (name stored as `full_name`) → `join_tournament`; a failed join signs the guest back out
 - Dev-only "I already have a code" button on `sign-in` (only in `__DEV__` builds) for the seeded test account
+- Guest join (`join.tsx`) and home join both show the roster picker (`src/components/spot-picker.tsx`) when the tournament has unclaimed spots; `joinAsGuest(code, name, memberId?)` claims one
+
+### Tournament setup (mobile — `apps/mobile/src/`)
+- Screens under `src/app/(app)/`: `index.tsx` (home: your tournaments, create, join), `tournaments/new.tsx`, `tournaments/[id]/index.tsx` (details, join code + native Share for Organizer/Admins, teams, roster, delete / leave), `[id]/edit.tsx`, `[id]/add-player.tsx`, `[id]/members/[memberId].tsx` (name, handicap, team, captain, Admin, free up spot, remove), `[id]/teams/new.tsx`, `[id]/teams/[teamId].tsx`
+- Same Supabase calls, RLS and `packages/shared` helpers as the web. `src/lib/tournament.ts`: `useTournament(id)` loads tournament + roster + teams and reloads whenever the screen is focused; `confirm()` wraps `Alert` for delete/leave/remove
+- Forms in `src/components/` (`tournament-form.tsx`, `team-form.tsx`, `date-field.tsx`); shared primitives in `src/components/ui.tsx`
+- No native stack headers (they didn't render reliably in Expo Go); each screen has an in-screen `BackLink`
+- Dates use `@react-native-community/datetimepicker` (works in Expo Go; config plugin in `app.json`)
 - **Blocked on setup:** email codes need **custom SMTP** (free-plan projects created after Jun 3 2026 can't edit templates on the built-in sender, and it only delivers to team members). Then add `{{ .Token }}` to the *Magic link* and *Confirm sign up* templates. Google/Apple need provider credentials.
 
 ### Authentication (web — `apps/web/`)
@@ -239,7 +245,7 @@ GolfTripPlannerApp/
 - [x] Tournament setup — web: create, view, edit details, delete / leave
 - [x] Tournament setup — web: roster management (add placeholders, edit name/handicap, make Admin, remove) and claiming roster spots on join
 - [x] Tournament setup — web: teams (add/rename/recolor/delete, assign players, one captain per team, average handicap)
-- [ ] Tournament setup — mobile
+- [x] Tournament setup — mobile: create/edit/delete/leave, roster, teams, claiming roster spots on join (mirrors the web)
 
 ---
 
@@ -268,9 +274,10 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] Google / Apple sign-in on mobile and web
 - [ ] Guest → full account upgrade (`linkIdentity` / `updateUser`, then refresh session)
 - [x] Claim a roster placeholder when that person joins (web)
-- [ ] Mobile join screens: add the roster picker (`tournament_open_spots` + `join_tournament(p_member_id)`). Until then, mobile joiners always come in as new players
+- [x] Mobile join screens: roster picker (`tournament_open_spots` + `join_tournament(p_member_id)`)
 - [ ] Display-name editing for email users (currently only asked when joining)
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
+- [ ] Writes blocked by RLS look like success: an update/delete that matches 0 rows (e.g. someone lost Admin while the screen was open) returns no error, so web and mobile say "saved". Add `.select('id')` to those writes and show "You no longer have permission to change this" when nothing comes back
 - [ ] Atomic captain handover: a `set_team_captain(p_member_id)` RPC (security invoker) instead of the UI's two updates, so a failed second write can't leave a team without a captain
 - [ ] Styled confirm dialog to replace the browser's `window.confirm` for delete/leave/sign-out (do with the brand palette PR)
 
@@ -286,7 +293,7 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [ ] Ownerless tournaments: if the Organizer deletes their account, `created_by` goes null and nobody can delete the tournament. Decide: hand it to an Admin, or delete it. Ties into in-app account deletion. An Organizer row whose account is deleted must never become claimable (guarded today: only participant rows can be claimed; a deleted Admin drops to participant)
 - [ ] Privacy policy should cover tournament notes (free text) and location, and include them in account/tournament deletion. Also disclose that Organizers enter other people's names and handicaps before those people join, and that unclaimed names are shown to anyone with the join code
 - [ ] Security headers on web (CSP, frame-ancestors, Referrer-Policy)
-- [ ] Review `npm audit` findings (3 moderate as of Dec 2026)
+- [ ] **Upgrade Next.js to ≥ 16.4.5** (16.3.8 has critical advisories: image-optimizer RCE, Server Actions DoS). Must be done before the web app is deployed anywhere public. The other 3 moderate `npm audit` findings (minimatch via `@expo/fingerprint`) are build-time only
 - [ ] Payments: use Stripe/Apple Pay (never store cards); get advice before the app ever holds or moves money between users
 
 ### Tech debt / hardening

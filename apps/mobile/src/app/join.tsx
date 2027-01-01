@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
+import { SpotPicker, type OpenSpot } from '@/components/spot-picker';
 import { Body, Button, ErrorText, Field, Screen, Title } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -17,6 +18,9 @@ export default function JoinAsGuest() {
   const { joinAsGuest } = useAuth();
   const [joinCode, setJoinCode] = useState('');
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [spots, setSpots] = useState<OpenSpot[]>([]);
+  // Show the roster picker first when the organizer added names; "I'm not listed" moves on to the name form.
+  const [notListed, setNotListed] = useState(false);
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,13 +29,18 @@ export default function JoinAsGuest() {
     setError(null);
     setLoading(true);
     try {
-      const { data, error: rpcError } = await supabase.rpc('tournament_preview', { p_join_code: joinCode });
-      if (rpcError) throw rpcError;
-      if (!data?.length) {
+      const [previewResult, spotsResult] = await Promise.all([
+        supabase.rpc('tournament_preview', { p_join_code: joinCode }),
+        supabase.rpc('tournament_open_spots', { p_join_code: joinCode }),
+      ]);
+      if (previewResult.error) throw previewResult.error;
+      if (!previewResult.data?.length) {
         setError('No tournament found with that code. Check it with your organizer.');
         return;
       }
-      setPreview(data[0]);
+      setSpots(spotsResult.data ?? []);
+      setNotListed(false);
+      setPreview(previewResult.data[0]);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -39,17 +48,25 @@ export default function JoinAsGuest() {
     }
   }
 
-  async function onJoin() {
+  /** Join as a new player, or into a picked roster spot. */
+  async function join(displayName: string, spot: OpenSpot | null) {
     setError(null);
     setLoading(true);
     try {
-      await joinAsGuest(joinCode, name);
+      await joinAsGuest(joinCode, displayName, spot?.member_id);
       // Success: the layout moves the now-signed-in guest into the app.
     } catch (e) {
       setError(errorMessage(e));
       setLoading(false);
+      if (spot) {
+        // Someone may have taken the spot: refresh the list.
+        const { data } = await supabase.rpc('tournament_open_spots', { p_join_code: joinCode });
+        setSpots(data ?? []);
+      }
     }
   }
+
+  const onJoin = () => join(name, null);
 
   if (!preview) {
     return (
@@ -79,19 +96,39 @@ export default function JoinAsGuest() {
     <Screen>
       <Title>Join {preview.name}?</Title>
       {details ? <Body muted>{details}</Body> : null}
-      <Field
-        label="Your name"
-        value={name}
-        onChangeText={setName}
-        placeholder="How the group knows you"
-        autoComplete="name"
-        textContentType="name"
-        returnKeyType="join"
-        onSubmitEditing={onJoin}
-        maxLength={80}
-      />
-      <ErrorText>{error}</ErrorText>
-      <Button title="Join tournament" onPress={onJoin} loading={loading} disabled={!name.trim()} />
+      {spots.length > 0 && !notListed ? (
+        <>
+          <SpotPicker
+            spots={spots}
+            disabled={loading}
+            onPick={(spot) => join(spot.display_name, spot)}
+            onNotListed={() => {
+              setError(null);
+              setNotListed(true);
+            }}
+          />
+          <ErrorText>{error}</ErrorText>
+        </>
+      ) : (
+        <>
+          <Field
+            label="Your name"
+            value={name}
+            onChangeText={setName}
+            placeholder="How the group knows you"
+            autoComplete="name"
+            textContentType="name"
+            returnKeyType="join"
+            onSubmitEditing={onJoin}
+            maxLength={80}
+          />
+          <ErrorText>{error}</ErrorText>
+          <Button title="Join tournament" onPress={onJoin} loading={loading} disabled={!name.trim()} />
+          {spots.length > 0 ? (
+            <Button title="Back to the roster names" variant="link" onPress={() => setNotListed(false)} disabled={loading} />
+          ) : null}
+        </>
+      )}
       <Body muted>You can create a full account later to keep your history across devices.</Body>
       <Button
         title="Use a different code"
