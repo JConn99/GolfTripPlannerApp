@@ -87,6 +87,16 @@ The only functional difference between Organizer and Admin is who created the to
 - No handicap-based scoring
 - Format should be configurable, not hard-coded
 
+### Itinerary (decided 2027-01-01, inspired by Hoofr — see `docs/research/hoofr.md`)
+- A trip itinerary made of specific events: tee times (with player groups), dinner reservations, and other events (travel, activities)
+- **Shareable:** the itinerary (or a day of it) can be shared outside the app, e.g. as an image carrying the app's logo once the brand exists. Doubles as a growth loop
+- Top priority among the logistics features
+- **Weather** is not planned; maybe far in the future
+
+### Competitive positioning
+- **Live Ryder Cup-style scoring is the main differentiator.** Hoofr (closest competitor, iPhone-only) has records/points but no live hole-by-hole scoring
+- Adding players and putting them on teams must be very fast (Hoofr does this well)
+
 ### Communication
 - Group chat
 - Admin announcements
@@ -225,6 +235,7 @@ GolfTripPlannerApp/
 - [ ] App name / branding — working name **The Annual** (placeholder, not final; needs trademark clearance). Direction in `docs/BRAND.md`. Avoid "Ryder".
 - [ ] Android support timeline
 - [ ] Whether Admins can create forms/polls or only Organizers
+- [x] **Trip vs. tournament** → **a trip is the same thing as a tournament, renamed.** One group outing = one trip; roster, teams, join code, and later the itinerary and scoring all belong to it. The UI says "trip"; the code and database still say `tournament` for now (see Backlog). (Decided 2027-01-01)
 - [x] How a joining user claims a roster placeholder → **the joiner picks their name** from the open spots after entering the join code ("Are you on the roster?" / "I'm not listed"). Their account links to that row, keeping handicap, team and captain flag. Organizer/Admins can unlink a wrong pick, which turns the spot back into a placeholder. (Decided 2026-12-31)
 
 ---
@@ -277,6 +288,10 @@ We skipped email delivery for now and are testing as a seeded dev account, **org
 - [x] Mobile join screens: roster picker (`tournament_open_spots` + `join_tournament(p_member_id)`)
 - [ ] Display-name editing for email users (currently only asked when joining)
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
+- [ ] **Rename "tournament" → "trip" in the UI** (web + mobile copy, e.g. "Create a trip", "Your trips"). Do it with the brand-styling PR. Renaming the code and database (`tournaments` table, routes) is optional and can come later; until then, UI "trip" = code `tournament`
+- [ ] **Itinerary** (after the foundations): events (tee times with player groups, dinner reservations, other events) and sharing it outside the app with our logo. See "Itinerary" under Product Decisions and `docs/research/hoofr.md`
+- [ ] **Faster player and team entry** (web + mobile): paste a list of names (optional handicap per line); on a team, "Add players" from a checklist, or pick the team while adding
+- [ ] Clone a tournament for next year (roster, teams, handicaps); CSV roster import; organizer "see what players see" preview (ideas from the Hoofr recon)
 - [ ] Writes blocked by RLS look like success: an update/delete that matches 0 rows (e.g. someone lost Admin while the screen was open) returns no error, so web and mobile say "saved". Add `.select('id')` to those writes and show "You no longer have permission to change this" when nothing comes back
 - [ ] Atomic captain handover: a `set_team_captain(p_member_id)` RPC (security invoker) instead of the UI's two updates, so a failed second write can't leave a team without a captain
 - [ ] Styled confirm dialog to replace the browser's `window.confirm` for delete/leave/sign-out (do with the brand palette PR)

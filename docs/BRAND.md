@@ -46,12 +46,12 @@
 
 | Use | Meaning | Avoid |
 |---|---|---|
-| Tournament | One trip's competition and everything around it | TBD (event? trip?) |
-| Organizer | Person who created the tournament | Owner, host |
+| Trip | One group outing and everything in it: roster, teams, itinerary, competition (the code calls it a "tournament") | Tournament, event (in UI) |
+| Organizer | Person who created the trip | Owner, host |
 | Admin | Helper with full access, assigned by the Organizer | Moderator |
-| Participant | A player in the tournament | User, member (in UI) |
+| Participant | A player on the trip | User, member (in UI) |
 | Guest | A participant without a full account | Anonymous |
-| Join code | The 6-character code to join a tournament | Invite code, tournament code, PIN |
+| Join code | The 6-character code to join a trip | Invite code, tournament code, PIN |
 
 | Player | Everyday UI word for someone on the roster ("Add a player") | (Participant is only the role name) |
 | Spot | A roster name nobody has claimed yet ("pick your spot", "Free up this spot"); status line "Hasn't joined yet" | Placeholder (in UI) |
@@ -60,7 +60,7 @@
 
 *(Current UI follows this table; confirm or change.)* Player, Spot, Team and Captain were added from brand reviews and match the current UI, but haven't been confirmed by the owner yet.
 - **Role names (decided 2027-01-01):** lowercase in sentences ("ask your organizer", "only the organizer and admins can…"); capitalized only as labels and badges ("Organizer · Join code ABC234", "Admin").
-- **Open (humor):** the example team name "e.g. The Hackers" was flagged as the right kind of light, self-deprecating golf humor (aimed at your own team or golf, never at a person). Use it as the reference when the humor rule is written. **Open:** if the naming system above is adopted, decide whether "Tournament" becomes "Invitational" in the UI, and how "trip" fits in.
+- **Open (humor):** the example team name "e.g. The Hackers" was flagged as the right kind of light, self-deprecating golf humor (aimed at your own team or golf, never at a person). Use it as the reference when the humor rule is written. **Decided (2027-01-01):** the thing a group creates and joins is a **trip** in the UI (one outing = one trip). "Invitational" can still appear in a trip's name ("the 2027 Invitational") but isn't what the app calls it.
 
 ## 5. Visual identity
 
