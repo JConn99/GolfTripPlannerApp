@@ -65,7 +65,7 @@ export default function JoinAsGuestPage() {
         await supabase.auth.signOut();
         throw joinError;
       }
-      router.replace("/");
+      router.replace("/app");
       router.refresh();
     } catch (e) {
       setError(errorMessage(e));
@@ -108,7 +108,7 @@ export default function JoinAsGuestPage() {
               {loading ? "Checking…" : "Continue"}
             </button>
           </form>
-          <Link href="/welcome" className="button link">
+          <Link href="/" className="button link">
             Back
           </Link>
         </div>

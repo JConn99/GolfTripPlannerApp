@@ -4,6 +4,8 @@
 
 **The core principle:** *the product organizes the experience; the brand is about the experience itself.* The app handles the practical details. The brand should bring to mind the anticipation of the trip, the friendships, the competition and the tradition of getting together every year. A golfer who sees it should think "whoever made this understands golf trips", not "this is tournament software".
 
+**The look in one line (decided 2027-01-01):** *traditional golf, modern tech.* A heritage golf brand (the clubhouse, the scorecard, the invitation) with the precision and polish of a modern software company. See §5 "The look".
+
 ---
 
 ## 1. Name
@@ -30,15 +32,15 @@
 - **What we are:** the organization behind the annual golf trip. We provide the roadmap and the tools (dates, logistics, roster and teams, pairings, group chat, money, live scoring and leaderboards).
 - **What we're not:** a concierge or travel agent. We don't book hotels, flights or tee times. Copy should say everything is *organized*, never suggest that *we* handle every detail personally.
 - **The promise:** one place for the organizer to coordinate everything, and one place for everyone else to see what's happening.
-- **Welcome line (decided 2027-01-01):** **"Your golf trip, organized."** leads the welcome screen (serif), with "Plan the trip, set the teams and follow the scores, all in one place." beneath it. It says "golf" because the name doesn't. (The owner preferred it without "properly".)
+- **Welcome line (decided 2027-01-01):** **"Your golf trip, organized."** leads the website hero and the mobile welcome screen (serif), with "Plan the trip, set the teams and follow the scores, all in one place." beneath it. It says "golf" because the name doesn't. (The owner preferred it without "properly".)
 - **Taglines (Direction, not final):** "The organization behind the annual golf trip." · "Your golf trip, organized." · "Make a weekend of it." · "Every detail. Every round." · "The planning, the pairings, the competition, the tradition."
 - **Versus competitors** (Golf Genius, ForeLeft!, Hoofr): simpler, more social, better looking; built for friends, not enterprises. Should never look like generic tournament-management software.
 - **Price stance:** budget-friendly; free for participants, small one-time organizer fee (not final). **Premium feel, approachable price.** The brand looks like a private club; the price doesn't.
 
 ## 3. Personality & voice
 
-- **Personality (Direction):** *elegant tradition meets the modern social game.* Premium but approachable · traditional but not dated · sophisticated but not stuffy · social and fun · competitive · organized and polished · timeless, not trendy.
-- **Reference points:** traditional private golf clubs, heritage golf culture, premium travel brands, boutique hospitality, modern golf lifestyle brands, classic tournament invitations and scorecards.
+- **Personality:** *elegant tradition meets the modern social game* — and, visually, *traditional golf, modern tech*. Premium but approachable · traditional but not dated · sophisticated but not stuffy · precise and data-savvy · social and fun · competitive · organized and polished · timeless, not trendy.
+- **Reference points:** traditional private golf clubs, heritage golf culture, classic tournament invitations and scorecards, premium travel and boutique hospitality, modern golf lifestyle brands — **plus** modern product/software sites for structure and polish (the owner pointed to sandcastles.ai and nolana.com as inspiration for the tech side: monospace labels, dark product heroes, glass panels, live product demos; we take the feel, not the look).
 - **Voice:** TBD. Likely: confident and warm, like a well-run clubhouse. Polished, not formal.
 - **Account screens and error messages (decided 2027-01-01):** plain and warm, second person, short, no humor. Say what happened and what to do next ("Wrong email or password.", "There's already an account with that email. Log in instead."). Never blame the user.
 - **Humor:** TBD. How much trash talk / golf humor is on-brand
@@ -69,9 +71,9 @@
 ## 5. Visual identity
 
 - **Logo (Direction):** a strong, elegant wordmark, plus a secondary monogram or crest. Subtle golf or travel references at most. **No golf ball and flag.** Must work on merchandise, tournament materials and screens.
-- **Text logo for now (decided 2027-01-01):** "The Annual" set in the heading serif (Libre Caslon Text, regular): large on the sign-in screen, small caps-style (uppercase, wide letter spacing) above the title on join and home. Replace it when the real wordmark exists.
+- **Text logo for now (decided 2027-01-01):** "The Annual" set in the heading serif (Libre Caslon Text, regular): large on the mobile welcome screen; small caps-style (uppercase, wide letter spacing) above the title on web log-in, create-account and join pages and on the app home. On the website it sits in the nav. Replace it when the real wordmark exists.
 - **App icon:** TBD (likely the monogram/crest)
-- **Colors (Direction):** muted, traditional, sophisticated. No bright golf greens or generic sports-app colors.
+- **Colors:** muted, traditional, sophisticated. No bright golf greens or generic sports-app colors. Tech comes from structure and type, not from neon or SaaS gradients.
 
   | Name | Hex | Notes |
   |---|---|---|
@@ -81,6 +83,8 @@
   | Burgundy | `#812F35` | Accent. Text on ivory 6.8:1 |
   | Saddle brown | `#9A7651` | Accent for decoration only. 3.2:1 on ivory, so only for large text (18pt+) or non-text details |
   | Muted stone | `#A8A18F` | Borders/dividers only. 2.0:1 on ivory, never for text |
+  | Deep green | `#0F2A23` | Dark sections (website hero, CTA, footer; future scoreboards). Ivory text 13.8:1 |
+  | Clubhouse gold | `#C9A45C` | Glows and small monospace labels on deep green only (6.5:1). Never on light backgrounds (2.1:1) |
 
   **Team colors** (team stripes and badges; `TEAM_COLORS` in `packages/shared/src/tournament.ts`), in default order: Midnight navy `#263448`, Burgundy `#812F35`, Clubhouse green `#173C32`, Lake blue `#3E6E96`, Old gold `#8C6D1F`. New teams take the first unused color, so two-team events default to navy vs burgundy. Every team color must be at least 3:1 against the background. Saddle brown isn't a team color: it's too close to the gold.
 
@@ -96,8 +100,28 @@
   | Input border | `#857D6C` | Form control outlines (3.7:1 / 3.1:1, meets the 3:1 rule for controls); inputs are filled `#FFFDF8` |
   | Divider | `#A8A18F` | Muted stone: dividers only |
   | Danger | `#B3261E` | Errors and destructive buttons (5.9:1 / 5.0:1): a brighter red, so it isn't confused with the burgundy accent; pressed `#8F1E18`; text on it white |
-- **Typography (decided 2027-01-01):** **Libre Caslon Text** (serif; bold for headings, regular for the text logo) for the brand name, headings and editorial moments; **Inter** (sans) for the interface, navigation and data (scores, tables). Both are free Google Fonts: `next/font/google` on web, `@expo-google-fonts/*` + `expo-font` on mobile (work in Expo Go). Headings are clubhouse green; body text is near-black.
-- **Imagery / illustration style:** TBD. Think invitations, scorecards, travel.
+- **Typography (decided 2027-01-01):** three faces, each with one job. All free Google Fonts (`next/font/google` on web, `@expo-google-fonts/*` + `expo-font` on mobile).
+  - **Libre Caslon Text** — the heritage voice: the brand name, headings, editorial moments. *Regular* for large display headlines (website hero and section titles); *bold* for app headings. Green on light backgrounds, ivory on deep green.
+  - **Inter** — the interface: body text, buttons, navigation, forms.
+  - **JetBrains Mono** — the tech voice: small uppercase labels, scores, stats, codes and status pills. Seasoning, never paragraphs. Web today; the app adopts it when it gets data-heavy screens (see "The look").
+- **Imagery / illustration style:** show the product, not stock golfers: app screens and device mockups, scoreboards, scorecards, invitations. No stock photography of people golfing, no clip-art golf icons. Photography style for later campaigns: TBD (travel, the group, the course at golden hour).
+- **The look: traditional golf, modern tech (decided 2027-01-01).** Set by the marketing site (`apps/web/app/page.tsx`, `apps/web/app/_landing/`), which is the reference implementation.
+  - **The heritage half:** the palette above, Libre Caslon headlines, warm ivory, generous space, restraint, and golf's own language (holes, sessions, four-ball, "thru 11", captains, the cup).
+  - **The tech half:** monospace labels and numbers, clear structure (grids, numbered lists, precise alignment), glass panels on deep green, live-feeling data, and subtle purposeful motion.
+  - **Signature moves** (use them; they make it ours):
+    - Monospace eyebrow labels in golf vocabulary: `// THE PROBLEM`, `HOLE 01`, `SATURDAY · SESSION 3`, `01 · ROSTER`
+    - The **scoreboard** as the hero motif: team match play, mono scores, team color bars, "2 up thru 13"
+    - **Deep green sections** with a faint grid and a soft gold glow; frosted-glass panels on top
+    - **Numbered** steps, features and FAQs (`01`, `02`…)
+    - Small mono **status pills** that tell the truth: *Available*, *Coming soon*, *Preview*
+    - Two-sentence problem headlines: "The trip lives in six group chats. The details live nowhere."
+  - **Motion:** slow, purposeful and tied to data (a score updating, a match finishing). No bouncing, no parallax for its own sake. Everything stops for *prefers-reduced-motion*.
+  - **Never:** purple/blue SaaS gradients, neon, glowing "AI" effects, terminal or code cosplay beyond labels, stock golfer photos, golf ball and flag icons, or anything claiming a feature is live when it isn't.
+  - **Where it applies:**
+    - **Website:** fully, as built.
+    - **App:** stays clubhouse-first (ivory, serif headings, Inter). Tech accents come in where data lives: *Direction* for the next app styling pass — join codes, handicaps, scores and stats in JetBrains Mono, and live scoring / leaderboards built on the website's scoreboard look (deep green, team color bars, mono scores).
+    - **Marketing and merch:** the heritage half leads (wordmark, crest, palette); mono labels as a secondary detail.
+  - **Focus rings:** clubhouse green on light backgrounds, gold on deep green.
 - **Dark mode:** not now (decided 2027-01-01): light mode only. Backlog item in PROJECT.md.
 
 ## 6. Marketing

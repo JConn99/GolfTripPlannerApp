@@ -37,7 +37,7 @@ export default function SignUpPage() {
       setLoading(false);
       return setCheckEmail(true);
     }
-    router.replace("/");
+    router.replace("/app");
     router.refresh();
   }
 
@@ -48,7 +48,7 @@ export default function SignUpPage() {
           <span className="wordmark">The Annual</span>
           <h1>Check your email</h1>
           <p className="muted">We sent a link to {email.trim()}. Open it to confirm your address, then log in.</p>
-          <Link href="/sign-in" className="button">
+          <Link href="/app/sign-in" className="button">
             Log in
           </Link>
         </div>
@@ -59,9 +59,10 @@ export default function SignUpPage() {
   return (
     <main className="page">
       <div className="panel">
-        <Link href="/welcome" className="back-link">
+        <Link href="/" className="back-link">
           ← Back
         </Link>
+        <span className="wordmark">The Annual</span>
         <h1>Create an account</h1>
         <form onSubmit={onSubmit}>
           <label>
@@ -98,7 +99,7 @@ export default function SignUpPage() {
           </button>
         </form>
         <p className="muted">
-          Already have an account? <Link href="/sign-in">Log in</Link>
+          Already have an account? <Link href="/app/sign-in">Log in</Link>
         </p>
       </div>
     </main>

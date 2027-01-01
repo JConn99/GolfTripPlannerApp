@@ -38,7 +38,7 @@ function ForgotPassword() {
   return (
     <main className="page">
       <div className="panel">
-        <Link href="/sign-in" className="back-link">
+        <Link href="/app/sign-in" className="back-link">
           ← Back to log in
         </Link>
         <h1>Reset your password</h1>

@@ -23,7 +23,7 @@ export function SignOutButton({ isGuest }: { isGuest: boolean }) {
     }
     setLoading(true);
     await createClient().auth.signOut();
-    router.replace("/welcome");
+    router.replace("/app/sign-in");
     router.refresh();
   }
 

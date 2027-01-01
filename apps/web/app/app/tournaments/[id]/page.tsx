@@ -6,14 +6,14 @@ import { Roster } from "./roster";
 import { Teams } from "./teams";
 import { CopyCodeButton, Details, LeaveOrDelete } from "./tournament-client";
 
-export default async function TournamentPage(props: PageProps<"/tournaments/[id]">) {
+export default async function TournamentPage(props: PageProps<"/app/tournaments/[id]">) {
   const { id } = await props.params;
   if (!isUuid(id)) notFound();
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
-  if (!claims) redirect("/welcome");
+  if (!claims) redirect("/app/sign-in");
   const userId = claims.sub;
 
   // RLS only returns tournaments the user belongs to, so a missing row means
@@ -55,7 +55,7 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
   return (
     <main className="page">
       <div className="panel">
-        <Link href="/" className="back-link">
+        <Link href="/app" className="back-link">
           ← Your trips
         </Link>
 

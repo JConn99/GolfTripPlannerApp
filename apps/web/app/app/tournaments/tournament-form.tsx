@@ -47,7 +47,7 @@ export function TournamentForm(props: Props) {
       if (props.mode === "create") {
         const { data, error } = await supabase.from("tournaments").insert(row).select("id").single();
         if (error) throw error;
-        router.push(`/tournaments/${data.id}`);
+        router.push(`/app/tournaments/${data.id}`);
         router.refresh();
         return; // stay in the loading state while the page changes
       }
