@@ -12,7 +12,8 @@ type AuthContextValue = {
   isGuest: boolean;
   sendEmailCode: (email: string) => Promise<void>;
   verifyEmailCode: (email: string, code: string) => Promise<void>;
-  joinAsGuest: (joinCode: string, displayName: string) => Promise<void>;
+  /** Sign in anonymously and join; memberId claims a roster spot the organizer added. */
+  joinAsGuest: (joinCode: string, displayName: string, memberId?: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -52,7 +53,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (error) throw error;
   }, []);
 
-  const joinAsGuest = useCallback(async (joinCode: string, displayName: string) => {
+  const joinAsGuest = useCallback(async (joinCode: string, displayName: string, memberId?: string) => {
     setIsBusy(true);
     try {
       const { error: signInError } = await supabase.auth.signInAnonymously({
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const { error: joinError } = await supabase.rpc('join_tournament', {
         p_join_code: joinCode,
         p_display_name: displayName.trim(),
+        ...(memberId ? { p_member_id: memberId } : {}),
       });
       if (joinError) {
         await supabase.auth.signOut();

@@ -55,7 +55,7 @@ export function CopyCodeButton({ code }: { code: string }) {
 
   return (
     <button type="button" className="button link align-start" onClick={onClick}>
-      {copied ? "Copied" : "Copy code"}
+      {copied ? "Copied" : "Copy join code"}
     </button>
   );
 }

@@ -115,7 +115,7 @@ export default function SignInPage() {
           </form>
         )}
 
-        <p className="muted">Got a code from your organizer?</p>
+        <p className="muted">Got a join code from your organizer?</p>
         <Link href="/join" className="button secondary">
           Join as a guest
         </Link>
