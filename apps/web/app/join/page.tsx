@@ -108,8 +108,8 @@ export default function JoinAsGuestPage() {
               {loading ? "Checking…" : "Continue"}
             </button>
           </form>
-          <Link href="/sign-in" className="button link">
-            Back to sign in
+          <Link href="/welcome" className="button link">
+            Back
           </Link>
         </div>
       </main>

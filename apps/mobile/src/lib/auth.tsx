@@ -10,8 +10,17 @@ type AuthContextValue = {
   isBusy: boolean;
   /** Signed in anonymously (a guest). */
   isGuest: boolean;
-  sendEmailCode: (email: string) => Promise<void>;
-  verifyEmailCode: (email: string, code: string) => Promise<void>;
+  /** Create an account. Resolves needsConfirmation when email confirmation is on (no session yet). */
+  signUp: (name: string, email: string, password: string) => Promise<{ needsConfirmation: boolean }>;
+  signIn: (email: string, password: string) => Promise<void>;
+  /** Email a reset link (it opens the web app's reset page, see apps/web/app/auth/confirm). */
+  resetPassword: (email: string) => Promise<void>;
+  /**
+   * Guest → full account, keeping the same user (trips and roster spots carry over). Step 1 makes the user
+   * permanent at once (email confirmation off); step 2 sets the password and refreshes the token.
+   */
+  linkGuestEmail: (email: string) => Promise<void>;
+  setAccountPassword: (password: string) => Promise<void>;
   /** Sign in anonymously and join; memberId claims a roster spot the organizer added. */
   joinAsGuest: (joinCode: string, displayName: string, memberId?: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -39,18 +48,39 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const sendEmailCode = useCallback(async (email: string) => {
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
+  const signUp = useCallback(async (name: string, email: string, password: string) => {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      // The database copies full_name into the new profile's display name.
+      options: { data: { full_name: name.trim() } },
+    });
+    if (error) throw error;
+    return { needsConfirmation: !data.session };
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw error;
   }, []);
 
-  const verifyEmailCode = useCallback(async (email: string, code: string) => {
-    const { error } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token: code.trim(),
-      type: 'email',
-    });
+  const resetPassword = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
     if (error) throw error;
+  }, []);
+
+  const linkGuestEmail = useCallback(async (email: string) => {
+    // updateUser (not signUp) keeps the same user id.
+    const { error } = await supabase.auth.updateUser({ email: email.trim() });
+    if (error) throw error;
+  }, []);
+
+  const setAccountPassword = useCallback(async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    // The old token still says is_anonymous: true until it's refreshed (this also updates isGuest).
+    const { error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError) throw refreshError;
   }, []);
 
   const joinAsGuest = useCallback(async (joinCode: string, displayName: string, memberId?: string) => {
@@ -86,12 +116,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
       isLoading,
       isBusy,
       isGuest: session?.user.is_anonymous ?? false,
-      sendEmailCode,
-      verifyEmailCode,
+      signUp,
+      signIn,
+      resetPassword,
+      linkGuestEmail,
+      setAccountPassword,
       joinAsGuest,
       signOut,
     }),
-    [session, isLoading, isBusy, sendEmailCode, verifyEmailCode, joinAsGuest, signOut],
+    [session, isLoading, isBusy, signUp, signIn, resetPassword, linkGuestEmail, setAccountPassword, joinAsGuest, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

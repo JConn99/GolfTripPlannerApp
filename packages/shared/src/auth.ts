@@ -9,9 +9,22 @@ export function normalizeJoinCode(input: string): string {
   return input.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, JOIN_CODE_LENGTH);
 }
 
-/** Keep only digits, max 6, for the emailed sign-in code. */
-export function normalizeEmailCode(input: string): string {
-  return input.replace(/\D/g, '').slice(0, 6);
+/** Minimum account password length (length only, no forced symbols: current guidance favors length). */
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 72; // Supabase Auth (bcrypt) ignores anything longer
+
+/** Check a new password; returns a user-facing message, or null when it's fine. */
+export function validatePassword(password: string): string | null {
+  if (password.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
+  if (password.length > PASSWORD_MAX) return `Use ${PASSWORD_MAX} characters or fewer.`;
+  return null;
+}
+
+/** Check the create-account form; returns a user-facing message, or null when it's fine. */
+export function validateSignUp(input: { name?: string; email: string; password: string }): string | null {
+  if (input.name !== undefined && !input.name.trim()) return 'Add your name.';
+  if (!EMAIL_PATTERN.test(input.email.trim())) return 'Enter a valid email address.';
+  return validatePassword(input.password);
 }
 
 /** "Apr 10, 2027 – Apr 13, 2027", or a single date, or null when there's no start date. */
@@ -25,7 +38,14 @@ export function formatDateRange(start: string | null, end: string | null): strin
 /** Turn a Supabase/unknown error into a message fit for the user. */
 export function errorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-    if (/token has expired or is invalid/i.test(error.message)) return 'That code is wrong or has expired.';
+    if (/token has expired or is invalid|otp_expired/i.test(error.message)) return 'That link has expired or was already used. Ask for a new one.';
+    if (/invalid login credentials/i.test(error.message)) return 'Wrong email or password.';
+    if (/user already registered|email_exists|already been registered/i.test(error.message)) {
+      return 'There\'s already an account with that email. Log in instead.';
+    }
+    if (/email not confirmed/i.test(error.message)) return 'Confirm your email address first, using the link we sent you.';
+    if (/password should be|weak.?password/i.test(error.message)) return `Use at least ${PASSWORD_MIN} characters.`;
+    if (/same.?password|different from the old/i.test(error.message)) return 'Choose a different password from your current one.';
     if (/rate limit/i.test(error.message)) return 'Too many attempts. Wait a minute and try again.';
     if (/invalid join code/i.test(error.message)) return 'No trip found with that code.';
     if (/roster spot is no longer available/i.test(error.message)) return 'Someone just took that spot. Pick another name, or join with your own.';

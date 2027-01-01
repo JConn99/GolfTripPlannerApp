@@ -7,7 +7,7 @@ export default async function NewTournamentPage() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
-  if (!claims) redirect("/sign-in");
+  if (!claims) redirect("/welcome");
   const isGuest = claims.is_anonymous === true;
 
   return (
@@ -18,9 +18,12 @@ export default async function NewTournamentPage() {
         </Link>
         <h1>Create a trip</h1>
         {isGuest ? (
-          <p className="muted">
-            Guests can join trips but can&apos;t create them. Sign in with your email to start your own.
-          </p>
+          <>
+            <p className="muted">Guests can join trips but can&apos;t create them. Create an account to start your own.</p>
+            <Link href="/create-account" className="button">
+              Create an account
+            </Link>
+          </>
         ) : (
           <TournamentForm mode="create" />
         )}

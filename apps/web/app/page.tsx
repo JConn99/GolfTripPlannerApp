@@ -11,7 +11,7 @@ export default async function HomePage() {
   // getClaims() verifies the token (the proxy also redirects signed-out users).
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
-  if (!claims) redirect("/sign-in");
+  if (!claims) redirect("/welcome");
 
   const userId = claims.sub;
   const isGuest = claims.is_anonymous === true;
@@ -36,6 +36,18 @@ export default async function HomePage() {
         <h1>{displayName ? `Hi, ${displayName}` : "Welcome"}</h1>
         <p className="muted">{isGuest ? "Signed in as a guest" : claims.email}</p>
         {loadError && <p className="error" role="alert">Couldn&apos;t load your data: {loadError.message}</p>}
+
+        {isGuest && (
+          <div className="card">
+            <span className="card-title">Keep your trips</span>
+            <span className="card-meta">
+              Guest access only works in this browser. Create an account to log in anywhere and keep your spot on the roster.
+            </span>
+            <Link href="/create-account" className="button secondary">
+              Create an account
+            </Link>
+          </div>
+        )}
 
         <h2>Your trips</h2>
         {tournaments.length === 0 ? (

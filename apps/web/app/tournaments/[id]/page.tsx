@@ -13,7 +13,7 @@ export default async function TournamentPage(props: PageProps<"/tournaments/[id]
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
-  if (!claims) redirect("/sign-in");
+  if (!claims) redirect("/welcome");
   const userId = claims.sub;
 
   // RLS only returns tournaments the user belongs to, so a missing row means
