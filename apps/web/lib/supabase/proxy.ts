@@ -2,10 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@repo/shared";
 
-/** Pages a signed-out visitor may see. Signed-in users are sent home from these. */
-const AUTH_PAGES = ["/welcome", "/sign-in", "/sign-up", "/join", "/forgot-password"];
-/** Open to everyone: email links land here signed out and leave signed in. */
-const OPEN_PAGES = ["/auth/confirm"];
+/** The web app lives under /app; everything else (the marketing site, /auth/confirm) is public. */
+const APP = "/app";
+/** App pages a signed-out visitor may see. Signed-in users are sent to the app home from these. */
+const AUTH_PAGES = ["/app/sign-in", "/app/sign-up", "/app/join", "/app/forgot-password"];
 
 /**
  * Refresh the Supabase session on every request and redirect based on it.
@@ -39,12 +39,13 @@ export async function updateSession(request: NextRequest) {
   const signedIn = !!data?.claims;
 
   const { pathname } = request.nextUrl;
-  const matches = (pages: string[]) => pages.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  if (matches(OPEN_PAGES)) return response;
-  const onAuthPage = matches(AUTH_PAGES);
+  const under = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
+  // Public pages still get the session refresh above (the response carries any updated cookies).
+  if (!under(APP)) return response;
+  const onAuthPage = AUTH_PAGES.some(under);
 
-  if (!signedIn && !onAuthPage) return redirectKeepingCookies(request, response, "/welcome");
-  if (signedIn && onAuthPage) return redirectKeepingCookies(request, response, "/");
+  if (!signedIn && !onAuthPage) return redirectKeepingCookies(request, response, "/app/sign-in");
+  if (signedIn && onAuthPage) return redirectKeepingCookies(request, response, APP);
 
   return response;
 }

@@ -101,7 +101,7 @@ export function LeaveOrDelete({
       setLoading(false);
       return;
     }
-    router.replace("/");
+    router.replace("/app");
     router.refresh();
   }
 

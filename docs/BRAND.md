@@ -30,7 +30,7 @@
 - **What we are:** the organization behind the annual golf trip. We provide the roadmap and the tools (dates, logistics, roster and teams, pairings, group chat, money, live scoring and leaderboards).
 - **What we're not:** a concierge or travel agent. We don't book hotels, flights or tee times. Copy should say everything is *organized*, never suggest that *we* handle every detail personally.
 - **The promise:** one place for the organizer to coordinate everything, and one place for everyone else to see what's happening.
-- **Welcome line (decided 2027-01-01):** **"Your golf trip, organized."** leads the welcome screen (serif), with "Plan the trip, set the teams and follow the scores, all in one place." beneath it. It says "golf" because the name doesn't. (The owner preferred it without "properly".)
+- **Welcome line (decided 2027-01-01):** **"Your golf trip, organized."** leads the website hero and the mobile welcome screen (serif), with "Plan the trip, set the teams and follow the scores, all in one place." beneath it. It says "golf" because the name doesn't. (The owner preferred it without "properly".)
 - **Taglines (Direction, not final):** "The organization behind the annual golf trip." · "Your golf trip, organized." · "Make a weekend of it." · "Every detail. Every round." · "The planning, the pairings, the competition, the tradition."
 - **Versus competitors** (Golf Genius, ForeLeft!, Hoofr): simpler, more social, better looking; built for friends, not enterprises. Should never look like generic tournament-management software.
 - **Price stance:** budget-friendly; free for participants, small one-time organizer fee (not final). **Premium feel, approachable price.** The brand looks like a private club; the price doesn't.
@@ -69,7 +69,7 @@
 ## 5. Visual identity
 
 - **Logo (Direction):** a strong, elegant wordmark, plus a secondary monogram or crest. Subtle golf or travel references at most. **No golf ball and flag.** Must work on merchandise, tournament materials and screens.
-- **Text logo for now (decided 2027-01-01):** "The Annual" set in the heading serif (Libre Caslon Text, regular): large on the sign-in screen, small caps-style (uppercase, wide letter spacing) above the title on join and home. Replace it when the real wordmark exists.
+- **Text logo for now (decided 2027-01-01):** "The Annual" set in the heading serif (Libre Caslon Text, regular): large on the mobile welcome screen; small caps-style (uppercase, wide letter spacing) above the title on web log-in, create-account and join pages and on the app home. On the website it sits in the nav. Replace it when the real wordmark exists.
 - **App icon:** TBD (likely the monogram/crest)
 - **Colors (Direction):** muted, traditional, sophisticated. No bright golf greens or generic sports-app colors.
 
@@ -98,6 +98,7 @@
   | Danger | `#B3261E` | Errors and destructive buttons (5.9:1 / 5.0:1): a brighter red, so it isn't confused with the burgundy accent; pressed `#8F1E18`; text on it white |
 - **Typography (decided 2027-01-01):** **Libre Caslon Text** (serif; bold for headings, regular for the text logo) for the brand name, headings and editorial moments; **Inter** (sans) for the interface, navigation and data (scores, tables). Both are free Google Fonts: `next/font/google` on web, `@expo-google-fonts/*` + `expo-font` on mobile (work in Expo Go). Headings are clubhouse green; body text is near-black.
 - **Imagery / illustration style:** TBD. Think invitations, scorecards, travel.
+- **Website feel (decided 2027-01-01): heritage brand, modern product site.** The marketing website blends the clubhouse identity with a techy product feel: same palette and Libre Caslon headings, plus crisp spacious layouts, device mockups of the app, a live-looking scoreboard demo, subtle motion, and a monospace face (**JetBrains Mono**) for scores, data and small labels (`// THE PROBLEM`, `HOLE 01`). Dark sections use the deepest green `#0F2A23` with a faint grid and a soft gold glow; their headings are ivory. **Gold `#C9A45C`** is for glows and for small mono labels on `#0F2A23` only (6.5:1); never on light backgrounds (2.1:1), and never as a focus ring there (light sections use clubhouse green). **Website display headlines** (hero, section titles) use Libre Caslon *regular*; app headings stay bold. Premium golf brand meets modern software company, never generic SaaS. The app itself keeps the clubhouse look.
 - **Dark mode:** not now (decided 2027-01-01): light mode only. Backlog item in PROJECT.md.
 
 ## 6. Marketing

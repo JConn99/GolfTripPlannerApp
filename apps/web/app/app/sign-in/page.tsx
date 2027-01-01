@@ -23,16 +23,17 @@ export default function LogInPage() {
       setLoading(false);
       return setError(errorMessage(error));
     }
-    router.replace("/");
+    router.replace("/app");
     router.refresh();
   }
 
   return (
     <main className="page">
       <div className="panel">
-        <Link href="/welcome" className="back-link">
+        <Link href="/" className="back-link">
           ← Back
         </Link>
+        <span className="wordmark">The Annual</span>
         <h1>Log in</h1>
         <form onSubmit={onSubmit}>
           <label>
@@ -47,7 +48,7 @@ export default function LogInPage() {
             />
           </label>
           <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
-          <Link href="/forgot-password" className="button link compact align-start">
+          <Link href="/app/forgot-password" className="button link compact align-start">
             Forgot password?
           </Link>
           {error && <p className="error" role="alert">{error}</p>}
@@ -56,7 +57,7 @@ export default function LogInPage() {
           </button>
         </form>
         <p className="muted">
-          New here? <Link href="/sign-up">Create an account</Link>
+          New here? <Link href="/app/sign-up">Create an account</Link>
         </p>
       </div>
     </main>

@@ -27,7 +27,7 @@ export default function ResetPasswordPage() {
     }
     // People reset when they think someone else has their account: end every other session.
     await supabase.auth.signOut({ scope: "others" });
-    router.replace("/");
+    router.replace("/app");
     router.refresh();
   }
 

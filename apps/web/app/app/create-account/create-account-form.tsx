@@ -36,7 +36,7 @@ export function CreateAccountForm() {
       // The old token still says is_anonymous: true until it's refreshed.
       const { error: refreshError } = await supabase.auth.refreshSession();
       if (refreshError) throw refreshError;
-      router.replace("/");
+      router.replace("/app");
       router.refresh();
     } catch (e) {
       setError(errorMessage(e));

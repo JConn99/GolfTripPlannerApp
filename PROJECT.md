@@ -37,6 +37,7 @@ An all-in-one platform for informal friend groups who organize annual golf trips
 - **Primary:** iOS App Store (React Native + Expo)
 - **Secondary:** Web (Next.js) — primarily for admin-heavy tasks; participants default to mobile
 - Both platforms are in scope from the start
+- **Website = landing page first (decided 2027-01-01):** the root of the site is a public marketing site that feels like a real website (home, how it works, features, live-scoring showcase, FAQ; a blog later). The logged-in web app moves under **`/app`** on the same Next.js project (one deploy); "Log in" on the site goes there. Blog tooling is undecided (Markdown in the repo is the likely default)
 
 ### MVP Feature Priority
 1. Tournament setup + participant management
@@ -156,17 +157,18 @@ GolfTripPlannerApp/
 - **Blocked on setup:** password-reset (and, later, confirmation) emails need **custom SMTP** (free-plan projects created after Jun 3 2026 can't edit templates on the built-in sender, and it only delivers to team members). Google/Apple need provider credentials.
 
 ### Authentication (web — `apps/web/`)
-- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts`: refreshes the session on every request with `getClaims()` (verifies the token; never trust `getSession()` on the server), sends signed-out visitors to `/welcome` and signed-in users away from `/welcome`, `/sign-in`, `/sign-up`, `/join`, `/forgot-password`; `/auth/confirm` is open to both
-- Pages: `/welcome` (landing: create account, log in, join as guest), `/sign-up` (name, email, password), `/sign-in` (log in, "Forgot password?"), `/forgot-password`, `/reset-password` (set a new password; reached signed in via the email link), `/create-account` (guest → account, guests only), `/join` (guest: code → preview → name), `/` (server-rendered home: your trips, join by code, "Keep your trips" card for guests, sign out). `password-field.tsx` has the Show/Hide toggle
-- `/auth/confirm` (route handler): links in Supabase auth emails land here with `token_hash` + `type` (+ `next`); it calls `verifyOtp` and redirects (same-site `next` only). Works in any browser, unlike the default PKCE link, so a reset requested from the phone can be finished on the web. The *Reset password* email template must link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password` (set up with SMTP, see Backlog)
-- Tournament pages: `/tournaments/new` (create; non-guests only), `/tournaments/[id]` (details, join code for Organizer/Admins, Teams section, Roster, edit details, delete for Organizer / leave for others). Components: `tournament-client.tsx` (details, copy code, leave/delete), `roster.tsx` (add/edit/remove players, team + captain assignment, free up a claimed spot), `teams.tsx` (team cards and team form). Writes go through the browser Supabase client and rely on RLS; helpers (validation, handicaps, team colors, role labels) live in `packages/shared/src/tournament.ts`
+- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts`: refreshes the session on every request with `getClaims()` (verifies the token; never trust `getSession()` on the server), the marketing site (everything outside `/app`) and `/auth/confirm` are public; signed-out visitors to `/app/*` go to `/app/sign-in`, and signed-in users are sent from `/app/sign-in`, `/app/sign-up`, `/app/join`, `/app/forgot-password` to `/app`. Old paths (`/sign-in`, `/tournaments/…`, …) redirect to their `/app` versions (`next.config.js`)
+- **Marketing site** at `/` (`app/page.tsx`, sections and styles in `app/_landing/`): sticky nav, dark hero with a self-playing example scoreboard (`scoreboard.tsx`, labelled *Preview*, pauses for reduced motion), before/after, how it works ("HOLE 01–04"), features (available vs *Coming soon*), numbered FAQ, CTA, footer. Fonts: Libre Caslon, Inter, JetBrains Mono (`--font-mono`); the font variables are set on `<html>` so `globals.css` can use them on `:root`
+- **App pages** (all under `/app`, in `app/app/`, with `app/app/layout.tsx` providing the confirm dialog): `/app/sign-up` (name, email, password), `/app/sign-in` (log in, "Forgot password?"), `/app/forgot-password`, `/app/reset-password` (set a new password; reached signed in via the email link), `/app/create-account` (guest → account, guests only), `/app/join` (guest: code → preview → name), `/app` (server-rendered home: your trips, join by code, "Keep your trips" card for guests, log out). `password-field.tsx` has the Show/Hide toggle
+- `/auth/confirm` (route handler): links in Supabase auth emails land here with `token_hash` + `type` (+ `next`); it calls `verifyOtp` and redirects (same-site `next` only). Works in any browser, unlike the default PKCE link, so a reset requested from the phone can be finished on the web. The *Reset password* email template must link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/app/reset-password` (set up with SMTP, see Backlog)
+- Trip pages: `/app/tournaments/new` (create; non-guests only), `/app/tournaments/[id]` (details, join code for Organizer/Admins, Teams section, Roster, edit details, delete for Organizer / leave for others). Components: `tournament-client.tsx` (details, copy code, leave/delete), `roster.tsx` (add/edit/remove players, team + captain assignment, free up a claimed spot), `teams.tsx` (team cards and team form). Writes go through the browser Supabase client and rely on RLS; helpers (validation, handicaps, team colors, role labels) live in `packages/shared/src/tournament.ts`
 - Join flows (`/join` for guests, `join-form.tsx` on home) show the "Are you on the roster?" picker (`spot-picker.tsx`) when the tournament has unclaimed spots
 - The tournament page passes only display fields to client components: no join code for Participants, no account ids (`isSelf` / `hasJoined` booleans instead)
 - Same Supabase calls as mobile; shared helpers (`errorMessage`, `normalizeJoinCode`, `formatDateRange`, …) live in `packages/shared/src/auth.ts`
 - `next.config.js` has `transpilePackages: ["@repo/shared"]` (workspace package ships TS source); `@/*` path alias maps to `apps/web/`
 
 ### Running & testing locally
-- **Web:** `cd apps/web && npm run dev` → http://localhost:3000. Checks: `npm run check-types` and `npm run lint` in `apps/web`.
+- **Web:** `cd apps/web && npm run dev` → http://localhost:3000 (marketing site; the app is at http://localhost:3000/app). Checks: `npm run check-types` and `npm run lint` in `apps/web`.
 - **Mobile on an iPhone (Expo Go):** install Expo Go from the App Store; sign in to the same (free) Expo account in Expo Go and on the Mac (`npx expo login`; Expo Go refuses to open the project otherwise); phone and Mac on the same Wi-Fi; `cd apps/mobile && npx expo start` (or `--tunnel` if the QR code won't connect); scan the QR code with the iPhone camera. Type check: `npx tsc --noEmit -p .` in `apps/mobile` (mobile has no lint step, see Backlog). There's no Xcode on the main dev machine, so no local iOS simulator; the Expo Claude Code plugin's `eas-simulator` skill (cloud simulator, needs an Expo account) is an alternative.
 - **Test account:** log in with the seeded dev account **organizer.test@example.com** and its password (the owner has it; Claude can set a new one with SQL: `update auth.users set encrypted_password = extensions.crypt('<new>', extensions.gen_salt('bf')) where email = 'organizer.test@example.com'`). Never write the password into the repo.
 - **New sign-ups in dev** work (*Confirm email* is off). If it's turned back on, sign-up shows "Check your email" and, until SMTP exists, no email arrives. Delete throwaway test users afterwards so the dev database only holds the test account.
@@ -269,8 +271,8 @@ Deferred work we've agreed to come back to. Check items off (or delete them) as 
 
 ### Setup / accounts (needs the project owner)
 - [x] Supabase Auth: **Confirm email off** for dev (done 2027-01-01; sign-up and guest → account verified end to end)
-- [ ] Supabase Auth: set **Minimum password length to 8** (Authentication → Sign In / Providers → Email). The server still accepted a 6-character password on 2027-01-01; the apps enforce 8
-- [ ] **Email delivery** (needed for *Forgot password*, and for confirmation emails at launch). Supabase's built-in sender only delivers to team members and can't edit templates on this project. Fix (free): connect custom SMTP — Gmail SMTP for dev (app password, ~500/day), Resend + own domain before launch. Then: set the **Site URL** (the web app's address) and change the *Reset password* template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password` (and the *Confirm sign up* link to `…&type=email&next=/` when confirmation is turned on)
+- [x] Supabase Auth: **Minimum password length 8** (done 2027-01-01; the server now rejects shorter passwords with `weak_password`)
+- [ ] **Email delivery** (needed for *Forgot password*, and for confirmation emails at launch). Supabase's built-in sender only delivers to team members and can't edit templates on this project. Fix (free): connect custom SMTP — Gmail SMTP for dev (app password, ~500/day), Resend + own domain before launch. Then: set the **Site URL** (the web app's address) and change the *Reset password* template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/app/reset-password` (and the *Confirm sign up* link to `…&type=email&next=/app` when confirmation is turned on)
 - [ ] **Turn Confirm email back on before launch** (so nobody can sign up with someone else's email). Guest → account upgrade then needs a confirmation step (`updateUser({ email })` sends a link; set the password after) — update both apps' create-account screens
 - [ ] **Manual linking** — enable in Supabase Auth (needed to upgrade a guest to Google/Apple)
 - [ ] **Google OAuth client** — create in Google Cloud, add to Supabase
@@ -279,7 +281,7 @@ Deferred work we've agreed to come back to. Check items off (or delete them) as 
 
 ### Testing deferred until email delivery works
 We skipped email delivery for now and test with a seeded dev account, **organizer.test@example.com** ("Test Organizer"), created directly in the dev database, which logs in with a password. Once real email delivery is set up, test:
-- [ ] Forgot password end to end on web and mobile: request → email arrives → link opens `/auth/confirm` → `/reset-password` → new password works on both apps; expired/used links land on "Ask for a new one"
+- [ ] Forgot password end to end on web and mobile: request → email arrives → link opens `/auth/confirm` → `/app/reset-password` → new password works on both apps; expired/used links land on "Ask for a new one"
 - [ ] With Confirm email on: sign-up → "Check your email" → link → confirmed → log in; guest → account with confirmation
 - [ ] Rate limits on sign-up, log-in and reset behave
 - [ ] Everything built while using the seeded account (tournament create/edit, roster, teams) with a real email account
@@ -298,6 +300,10 @@ We skipped email delivery for now and test with a seeded dev account, **organize
 - [ ] Scoring — **on hold** until jrnrc-score.org code is obtained
 - [x] **Rename "tournament" → "trip" in the UI** (web + mobile copy)
 - [ ] Optional: rename "tournament" → "trip" in code, routes (`/tournaments/...` shows in web URLs) and the database. Until then, UI "trip" = code `tournament`
+- [x] **Marketing website + web app under `/app`** (see Platforms)
+- [ ] Marketing site follow-ups: real app screenshots once the iPhone app is further along; App Store button when listed; pricing section once decided; Open Graph image for link previews
+- [ ] Privacy policy and terms links in the marketing site footer before launch (App Store, CCPA)
+- [ ] Blog on the website (decide tooling: Markdown files in the repo vs a CMS)
 - [ ] **Itinerary** (after the foundations): events (tee times with player groups, dinner reservations, other events) and sharing it outside the app with our logo. See "Itinerary" under Product Decisions and `docs/research/hoofr.md`
 - [ ] **Faster player and team entry** (web + mobile): paste a list of names (optional handicap per line); on a team, "Add players" from a checklist, or pick the team while adding
 - [ ] Clone a tournament for next year (roster, teams, handicaps); CSV roster import; organizer "see what players see" preview (ideas from the Hoofr recon)

@@ -8,13 +8,13 @@ export default async function CreateAccountPage() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
-  if (!claims) redirect("/welcome");
-  if (claims.is_anonymous !== true) redirect("/");
+  if (!claims) redirect("/app/sign-in");
+  if (claims.is_anonymous !== true) redirect("/app");
 
   return (
     <main className="page">
       <div className="panel">
-        <Link href="/" className="back-link">
+        <Link href="/app" className="back-link">
           ← Your trips
         </Link>
         <h1>Create an account</h1>

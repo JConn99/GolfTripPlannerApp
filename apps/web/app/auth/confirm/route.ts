@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     if (!error) return NextResponse.redirect(new URL(next, request.url));
   }
 
-  const failure = type === "recovery" ? "/forgot-password?error=link" : "/sign-in";
+  const failure = type === "recovery" ? "/app/forgot-password?error=link" : "/app/sign-in";
   return NextResponse.redirect(new URL(failure, request.url));
 }
 
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
  * prefix checks alone miss tricks like "/%09/evil.com" (the URL parser drops the tab and makes it //evil.com).
  */
 function safeNext(request: NextRequest, next: string | null, type: EmailOtpType | null): string {
-  const fallback = type === "recovery" ? "/reset-password" : "/";
+  const fallback = type === "recovery" ? "/app/reset-password" : "/app";
   if (!next) return fallback;
   try {
     const url = new URL(next, request.url);
