@@ -59,7 +59,7 @@
 | Captain | One per team, chosen by the Organizer or an Admin | Leader |
 
 *(Current UI follows this table; confirm or change.)* Player, Spot, Team and Captain were added from brand reviews and match the current UI, but haven't been confirmed by the owner yet.
-- **Open:** role names lowercase in sentences ("ask your organizer") and capitalized only as labels/badges? The UI does this today.
+- **Role names (decided 2027-01-01):** lowercase in sentences ("ask your organizer", "only the organizer and admins can…"); capitalized only as labels and badges ("Organizer · Join code ABC234", "Admin").
 - **Open (humor):** the example team name "e.g. The Hackers" was flagged as the right kind of light, self-deprecating golf humor (aimed at your own team or golf, never at a person). Use it as the reference when the humor rule is written. **Open:** if the naming system above is adopted, decide whether "Tournament" becomes "Invitational" in the UI, and how "trip" fits in.
 
 ## 5. Visual identity
