@@ -83,7 +83,7 @@ export function TournamentForm(props: Props) {
         label="Location"
         value={values.location}
         onChangeText={set('location')}
-        placeholder="e.g. Pinehurst, NC"
+        placeholder="e.g. Myrtle Beach, SC"
         maxLength={LOCATION_MAX}
       />
       <Field

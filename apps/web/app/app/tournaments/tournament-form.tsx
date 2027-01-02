@@ -85,7 +85,7 @@ export function TournamentForm(props: Props) {
       </div>
       <label>
         Location
-        <input value={values.location} onChange={set("location")} placeholder="e.g. Pinehurst, NC" maxLength={LOCATION_MAX} />
+        <input value={values.location} onChange={set("location")} placeholder="e.g. Myrtle Beach, SC" maxLength={LOCATION_MAX} />
       </label>
       <label>
         Notes

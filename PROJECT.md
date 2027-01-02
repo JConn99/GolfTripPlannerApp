@@ -94,6 +94,8 @@ The only functional difference between Organizer and Admin is who created the to
 - **Shareable:** the itinerary (or a day of it) can be shared outside the app, e.g. as an image carrying the app's logo once the brand exists. Doubles as a growth loop
 - Top priority among the logistics features
 - **Weather** is not planned; maybe far in the future
+- **v1 (decided 2027-01-01):** event types **tee time, dinner, travel, other event**; each has a day, optional start/end time (local wall-clock time at the trip, no time zone), place and notes. **Organizer and admins** add and edit; everyone on the trip reads. Tee times can have **player groups, optional** (often decided on the day; "Groups to come" until then). Sharing outside the app is the **next PR**
+- **Where it lives:** mobile = its own **bottom tab** inside each trip (Trip · Itinerary); web = its own page under the trip with Overview · Itinerary tabs
 
 ### Competitive positioning
 - **Live Ryder Cup-style scoring is the main differentiator.** Hoofr (closest competitor, iPhone-only) has records/points but no live hole-by-hole scoring
@@ -228,6 +230,8 @@ Everything in use today is free. Re-check this table whenever a service or plan 
 | `profiles` | One per auth user (incl. guests); auto-created on sign-up from OAuth name/avatar |
 | `tournaments` | Only `name` required (defaults to "Untitled tournament"); dates/location optional; unique 6-char `join_code`; `created_by` = Organizer, immutable |
 | `teams` | Ryder Cup sides within a tournament (name, color, sort order) |
+| `itinerary_items` | A trip's events: `kind` (tee_time/dinner/travel/event), title, `day`, optional `start_time`/`end_time` (local time, no zone), location, notes. Members read; Organizer/Admins write; can't move between trips |
+| `tee_time_players` | Optional tee groups: (item, member, `group_no`). Same-trip members only, tee times only, one group per player; cleared if the item stops being a tee time. Saved atomically with `rpc('set_tee_time_groups', { p_item_id, p_groups })` (security invoker; JSON array of arrays of member ids) |
 | `tournament_members` | Person ↔ tournament: `role` (organizer/admin/participant), team, captain flag, handicap. `user_id` may be null = roster placeholder added before the person signs up |
 
 - **RLS:** members see only their tournaments and fellow members' profiles; Organizer/Admins edit tournament, teams and members; exactly one Organizer, who can't be demoted or removed; only the Organizer deletes a tournament; guests can't create tournaments; anyone can leave.
@@ -290,6 +294,7 @@ Everything in use today is free. Re-check this table whenever a service or plan 
 - [x] Tournament setup — web: roster management (add placeholders, edit name/handicap, make Admin, remove) and claiming roster spots on join
 - [x] Tournament setup — web: teams (add/rename/recolor/delete, assign players, one captain per team, average handicap)
 - [x] Tournament setup — mobile: create/edit/delete/leave, roster, teams, claiming roster spots on join (mirrors the web)
+- [x] Itinerary v1 — web + mobile (2027-01-01)
 
 ---
 
@@ -333,7 +338,8 @@ We skipped email delivery for now and test with a seeded dev account, **organize
 - [ ] Marketing site follow-ups: real app screenshots once the iPhone app is further along; App Store button when listed; pricing section once decided; Open Graph image for link previews
 - [ ] Privacy policy and terms links in the marketing site footer before launch (App Store, CCPA)
 - [ ] Blog on the website (decide tooling: Markdown files in the repo vs a CMS)
-- [ ] **Itinerary** (after the foundations): events (tee times with player groups, dinner reservations, other events) and sharing it outside the app with our logo. See "Itinerary" under Product Decisions and `docs/research/hoofr.md`
+- [x] **Itinerary v1:** tee times (optional groups), dinners, travel, other events; web page + mobile tab; RLS + pgTAP + e2e tests
+- [ ] **Itinerary sharing** (next): share a day or the whole trip outside the app as a clean image with the logo (and as text)
 - [ ] **Faster player and team entry** (web + mobile): paste a list of names (optional handicap per line); on a team, "Add players" from a checklist, or pick the team while adding
 - [ ] Clone a tournament for next year (roster, teams, handicaps); CSV roster import; organizer "see what players see" preview (ideas from the Hoofr recon)
 - [ ] Writes blocked by RLS look like success: an update/delete that matches 0 rows (e.g. someone lost Admin while the screen was open) returns no error, so web and mobile say "saved". Add `.select('id')` to those writes and show "You no longer have permission to change this" when nothing comes back
