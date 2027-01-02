@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useConfirm } from "./confirm-dialog";
 
-export function SignOutButton({ isGuest }: { isGuest: boolean }) {
+export function SignOutButton({ isGuest, compact }: { isGuest: boolean; compact?: boolean }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [loading, setLoading] = useState(false);
@@ -28,7 +28,7 @@ export function SignOutButton({ isGuest }: { isGuest: boolean }) {
   }
 
   return (
-    <button type="button" className="button link" onClick={onClick} disabled={loading}>
+    <button type="button" className={compact ? "button link compact" : "button link"} onClick={onClick} disabled={loading}>
       {loading ? "Logging out…" : "Log out"}
     </button>
   );

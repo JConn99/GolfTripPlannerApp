@@ -1,14 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { errorMessage, formatDateRange, type TournamentDetails } from "@repo/shared";
+import { errorMessage, formatDateRange, roleLabel, type TournamentDetails, type TournamentRole } from "@repo/shared";
 import { createClient } from "@/lib/supabase/client";
 import { useConfirm } from "../../confirm-dialog";
 import { TournamentForm } from "../tournament-form";
 
-/** The tournament's name and details, with an Edit form for the Organizer and Admins. */
-export function Details({ tournament, canEdit }: { tournament: TournamentDetails; canEdit: boolean }) {
+/** The trip header (a printed invitation: label, name, dates, place), with an Edit form for the Organizer and Admins. */
+export function Details({
+  tournament,
+  canEdit,
+  viewerRole,
+  children,
+}: {
+  tournament: TournamentDetails;
+  canEdit: boolean;
+  viewerRole: TournamentRole | null;
+  /** Shown between the header and the Edit button (the join-code strip), so the order matches the mobile app. */
+  children?: ReactNode;
+}) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
@@ -23,21 +34,39 @@ export function Details({ tournament, canEdit }: { tournament: TournamentDetails
 
   const dates = formatDateRange(tournament.start_date, tournament.end_date);
   return (
-    <>
-      <h1>{tournament.name}</h1>
-      {(dates || tournament.location) && (
-        <p className="muted">{[dates, tournament.location].filter(Boolean).join(" · ")}</p>
+    // Laptop: the invitation on the left, the join-code strip and Edit on the right. Phone: stacked in that order.
+    <div className="trip-top">
+      <div className="stack">
+        <p className="label">
+          {/* One span, so the label's flex gap only separates the rule from the text. */}
+          <span>
+            The trip
+            {viewerRole && (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span className="visually-hidden">, </span>
+                {roleLabel(viewerRole)}
+              </>
+            )}
+          </span>
+        </p>
+        <h1 className="trip-name">{tournament.name}</h1>
+        {dates && <p className="trip-dates">{dates}</p>}
+        {tournament.location && <p className="trip-place">{tournament.location}</p>}
+        {tournament.description && <p className="notes">{tournament.description}</p>}
+        {canEdit && !dates && !tournament.location && <p className="muted small">No dates or location yet.</p>}
+      </div>
+      {(children || canEdit) && (
+        <div className="stack">
+          {children}
+          {canEdit && (
+            <button type="button" className="button secondary" onClick={() => setEditing(true)}>
+              Edit details
+            </button>
+          )}
+        </div>
       )}
-      {tournament.description && <p className="notes">{tournament.description}</p>}
-      {canEdit && !dates && !tournament.location && (
-        <p className="muted small">No dates or location yet.</p>
-      )}
-      {canEdit && (
-        <button type="button" className="button secondary" onClick={() => setEditing(true)}>
-          Edit details
-        </button>
-      )}
-    </>
+    </div>
   );
 }
 
@@ -55,9 +84,15 @@ export function CopyCodeButton({ code }: { code: string }) {
   }
 
   return (
-    <button type="button" className="button link align-start" onClick={onClick}>
-      {copied ? "Copied" : "Copy join code"}
-    </button>
+    <>
+      <button type="button" className="button link compact" onClick={onClick} aria-label="Copy join code">
+        {copied ? "Copied" : "Copy"}
+      </button>
+      {/* Announce the result; a changed label on a focused button often isn't read out. */}
+      <span className="visually-hidden" role="status" aria-live="polite">
+        {copied ? "Join code copied" : ""}
+      </span>
+    </>
   );
 }
 

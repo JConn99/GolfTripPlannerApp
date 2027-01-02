@@ -117,7 +117,7 @@
     - **Deep green sections** with a faint grid and a soft gold glow; frosted-glass panels on top
     - **Printed cards:** small corner radii (2–8px), fine rules, a double rule across the top of feature cards
     - **Truthful status in type, not pills:** *Available* in green serif capitals, *Coming soon* / *Preview* in serif italic
-    - **Roster marks:** roles in green serif capitals (ORGANIZER, ADMIN), captain as a circled **C** (like a scorecard's birdie circle), "*Hasn't joined yet*" in muted serif italic; handicaps in a right-aligned mono column under a small-caps "HCP" header
+    - **Roster marks:** roles in green serif capitals (ORGANIZER, ADMIN), captain as a circled **C** (like a scorecard's birdie circle), "*Hasn't joined yet*" in muted serif italic; handicaps in a right-aligned mono column (the small-caps "PLAYER / HCP" header is on team cards only; roster rows carry Edit buttons in that area)
     - Two-sentence problem headlines: "The trip lives in six group chats. The details live nowhere."
   - **Motion:** slow, purposeful and tied to data (a score updating, a match finishing). No bouncing, no parallax for its own sake. Everything stops for *prefers-reduced-motion*.
   - **Never:** purple/blue SaaS gradients, neon, glowing "AI" effects, pill badges, `//` or other code/terminal styling, zero-padded counts, stock golfer photos, golf ball and flag icons, or anything claiming a feature is live when it isn't.
@@ -130,7 +130,9 @@
       - **JetBrains Mono for numbers only:** join codes (shown and typed), handicaps, dates in the trip header
       - **roster rows:** role in serif capitals, circled **C** for captain, team name, "*Hasn't joined yet*" in italic, handicap right-aligned in mono
       - **team cards:** italic summary ("4 players · average handicap 11.2") over a mini scorecard: ruled rows, "PLAYER / HCP" small-caps header, mono handicap column
-      - the home screen's trip cards show the role in serif capitals (Participant included, as a "your role" hint) and "*Join code* ABC234"
+      - the home screen's trip cards show the dates in mono (or "*Dates to come*") and the place on separate lines, the role in serif capitals (Participant included, as a "your role" hint) and, for the organizer and admins only, "*Join code* ABC234"
+    - **Web app (`/app`, decided 2027-01-01):** the same trip header, join-code strip, roster marks, scorecard team cards and home cards as the phone app, in the same order (header, code strip, then *Edit details*). The strip's action is **Copy** on web (desktops have no share sheet) and **Share** in the app. Web sizes are in px and scale with browser zoom, which is enough on web
+    - **The web app must feel like a website, not a phone (owner, 2027-01-01):** a full-width ivory top bar (wordmark, Your trips, Log out) and a wide page (max ~1120px). On laptops: home = an invitation header ("WELCOME BACK", large serif greeting, *Create a trip* on the right), then trips as a **ruled register** (one full-width row per trip: name + role, dates in mono + place, join code, ›), then a "Join a trip" section (explanation left, form right); trip page = invitation header left with the join-code strip and Edit on the right, then roster (main column) left and teams right. Below 960px everything stacks in the phone app's order. Log-in, sign-up and join forms stay narrow and centered. The top bar stays **ivory** (calmer than the marketing site's deep green band, and it matches the invitation header); the current page is marked in green with a fine underline, never a pill. *Direction:* when Chat, Money and Scoring arrive they become trip-level tabs under the invitation header, and the global bar stays "Your trips / Log out"
       - live scoring and leaderboards, when built, use the website's scoreboard look (deep green, team color bars, mono scores)
     - **Marketing and merch:** the heritage half leads (wordmark, crest, palette); mono labels as a secondary detail.
   - **Focus rings:** clubhouse green on light backgrounds, gold on deep green.
@@ -138,6 +140,8 @@
   - **Accessibility of the tech voice (web + app):**
     - Capitalized labels are *styled* uppercase (CSS `text-transform` / RN `textTransform`), not typed in capitals, so screen readers read words, not letters. This applies to everything a screen reader can reach (decorative, `aria-hidden` illustrations are exempt).
     - "Nº" is visual only: screen readers get "Number 1".
+    - **Missing details:** where everyone sees it, say "*Dates to come*" (italic); on the trip page the organizer and admins get "No dates or location yet." as a nudge to edit.
+    - A link that wraps a whole row (the web trip register) is named by the trip; role, dates, place and code are read after it as its description.
     - Short visible action labels ("Share", "Edit") are fine when the context makes them clear, but always carry a full accessible name ("Share join code", "Edit Mike D.").
     - Decorative rules and `·` separators are hidden from or softened for screen readers (the app reads " · " as a pause).
     - Abbreviations (**HCP** column header, the circled **C**) are allowed **only as table headers and marks**, never in sentences, onboarding or marketing copy, and always get a spelled-out accessible label ("handicap 12.4", "captain").
