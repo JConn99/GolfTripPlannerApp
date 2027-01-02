@@ -11,6 +11,7 @@ export type {
 export { Constants } from './database.types';
 export * from './auth';
 export * from './tournament';
+export * from './itinerary';
 
 import type { Enums, Tables } from './database.types';
 

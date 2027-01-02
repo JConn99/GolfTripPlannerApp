@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "../../app-header";
 import { Roster } from "./roster";
 import { Teams } from "./teams";
+import { TripTabs } from "./trip-tabs";
 import { CopyCodeButton, Details, LeaveOrDelete } from "./tournament-client";
 
 export default async function TournamentPage(props: PageProps<"/app/tournaments/[id]">) {
@@ -89,6 +90,8 @@ export default async function TournamentPage(props: PageProps<"/app/tournaments/
             </div>
           )}
         </Details>
+
+        <TripTabs tripId={tournament.id} current="overview" />
 
         {membersResult.error ? (
           <p className="error" role="alert">

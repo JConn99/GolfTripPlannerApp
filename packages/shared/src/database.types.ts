@@ -18,6 +18,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      itinerary_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          day: string
+          end_time: string | null
+          id: string
+          kind: Database["public"]["Enums"]["itinerary_kind"]
+          location: string | null
+          notes: string | null
+          start_time: string | null
+          title: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          day: string
+          end_time?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["itinerary_kind"]
+          location?: string | null
+          notes?: string | null
+          start_time?: string | null
+          title: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          day?: string
+          end_time?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["itinerary_kind"]
+          location?: string | null
+          notes?: string | null
+          start_time?: string | null
+          title?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itinerary_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itinerary_items_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -78,6 +138,39 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tee_time_players: {
+        Row: {
+          group_no: number
+          item_id: string
+          member_id: string
+        }
+        Insert: {
+          group_no: number
+          item_id: string
+          member_id: string
+        }
+        Update: {
+          group_no?: number
+          item_id?: string
+          member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tee_time_players_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "itinerary_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tee_time_players_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_members"
             referencedColumns: ["id"]
           },
         ]
@@ -208,6 +301,10 @@ export type Database = {
         }
         Returns: string
       }
+      set_tee_time_groups: {
+        Args: { p_groups: Json; p_item_id: string }
+        Returns: undefined
+      }
       tournament_open_spots: {
         Args: { p_join_code: string }
         Returns: {
@@ -227,6 +324,7 @@ export type Database = {
       unlink_member: { Args: { p_member_id: string }; Returns: undefined }
     }
     Enums: {
+      itinerary_kind: "tee_time" | "dinner" | "travel" | "event"
       tournament_role: "organizer" | "admin" | "participant"
     }
     CompositeTypes: {
@@ -355,6 +453,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      itinerary_kind: ["tee_time", "dinner", "travel", "event"],
       tournament_role: ["organizer", "admin", "participant"],
     },
   },

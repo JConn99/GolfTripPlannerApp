@@ -940,3 +940,221 @@ input.code-input {
     grid-column: auto;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Trip tabs and the itinerary (a printed schedule: day headings, a mono time
+   column like a tee sheet, ruled rows).
+   --------------------------------------------------------------------------- */
+.trip-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+.trip-tabs a {
+  padding: 10px 0;
+  margin-bottom: -1px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.trip-tabs a:hover {
+  color: var(--primary);
+}
+
+.trip-tabs a[aria-current="page"] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.trip-tabs a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.itinerary .heading-row {
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.itinerary-add {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.itinerary-day {
+  margin-top: 12px;
+}
+
+.itinerary-day-heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--primary);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.itinerary-list {
+  list-style: none;
+}
+
+.itinerary-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.itinerary-time {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  grid-column: 1;
+}
+
+.itinerary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  grid-column: 1;
+}
+
+.itinerary-row > .button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.itinerary-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.tee-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.tee-group-label {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-right: 6px;
+}
+
+.itinerary-editing {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.kind-picker,
+.groups-editor {
+  border: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kind-picker legend,
+.groups-editor legend {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.kind-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  font-size: 15px;
+  padding: 8px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--input-background);
+}
+
+.kind-option input {
+  accent-color: var(--primary);
+}
+
+.kind-option.selected {
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.groups-editor {
+  flex-direction: column;
+}
+
+.group-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.group-players {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.group-players li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (min-width: 960px) {
+  /* Time column on the left, like a tee sheet. */
+  .itinerary-row {
+    grid-template-columns: 180px minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .itinerary-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .itinerary-time {
+    grid-row: 1;
+    padding-top: 2px;
+  }
+
+  .itinerary-row > .button {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .itinerary {
+    max-width: 880px;
+  }
+}
+
+/* Phone-width web is a touch surface: small text buttons still get a 44px target. */
+@media (max-width: 959px) {
+  .button.compact {
+    min-height: 44px;
+  }
+}
