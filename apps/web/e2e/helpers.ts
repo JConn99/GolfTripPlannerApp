@@ -23,7 +23,7 @@ export async function createTrip(page: Page, name: string) {
   await page.getByLabel("Trip name").fill(name);
   await page.getByRole("button", { name: "Create trip" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-  const code = (await page.locator(".join-code").textContent())?.trim() ?? "";
+  const code = (await page.locator(".code-value").textContent())?.trim() ?? "";
   expect(code).toMatch(/^[A-Z0-9]{6}$/);
   return code;
 }

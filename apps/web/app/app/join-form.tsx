@@ -106,6 +106,7 @@ export function JoinForm({ userId, needsName }: { userId: string; needsName: boo
             setSpots(null);
           }}
           placeholder="ABC234"
+          className="code-input"
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck={false}

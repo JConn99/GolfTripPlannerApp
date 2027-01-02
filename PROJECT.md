@@ -329,7 +329,7 @@ We skipped email delivery for now and test with a seeded dev account, **organize
 - [x] **Rename "tournament" → "trip" in the UI** (web + mobile copy)
 - [ ] Optional: rename "tournament" → "trip" in code, routes (`/tournaments/...` shows in web URLs) and the database. Until then, UI "trip" = code `tournament`
 - [x] **Marketing website + web app under `/app`** (see Platforms)
-- [ ] Web app pages (`/app`): bring them in line with the mobile app's look (invitation-style trip header with the join-code strip, roster marks and circled C, scorecard-style team cards); radii already 6px
+- [x] Web app pages (`/app`) match the mobile app's look: invitation-style trip header with the join-code strip (Copy), roster marks (serif-capital roles, circled C, italic status, handicap column), scorecard-style team cards, home card style, mono join code inputs. Shared classes at the end of `apps/web/app/globals.css`. Wide desktop layout: `AppHeader` top bar (`app/app/app-header.tsx`), `.app-main` (max 1168px), home = invitation header + ruled trip register (`.trip-list`/`.trip-row`) + join section (`.join-strip`); trip page two columns (`.trip-top`, `.trip-grid`) from 960px, single column below
 - [ ] Marketing site follow-ups: real app screenshots once the iPhone app is further along; App Store button when listed; pricing section once decided; Open Graph image for link previews
 - [ ] Privacy policy and terms links in the marketing site footer before launch (App Store, CCPA)
 - [ ] Blog on the website (decide tooling: Markdown files in the repo vs a CMS)

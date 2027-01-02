@@ -97,6 +97,7 @@ export default function JoinAsGuestPage() {
                 value={joinCode}
                 onChange={(e) => setJoinCode(normalizeJoinCode(e.target.value))}
                 placeholder="ABC234"
+                className="code-input"
                 autoCapitalize="characters"
                 autoComplete="off"
                 spellCheck={false}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { DISPLAY_NAME_MAX, JOIN_CODE_LENGTH, normalizeJoinCode, roleLabel } from '@repo/shared';
+import { DISPLAY_NAME_MAX, formatDateRange, JOIN_CODE_LENGTH, normalizeJoinCode, roleLabel } from '@repo/shared';
 import { SpotPicker, type OpenSpot } from '@/components/spot-picker';
 import { Body, Button, Card, CardMeta, CardTitle, colors, ErrorText, fonts, Field, Heading, Mono, Screen, Tag, Title, Wordmark } from '@/components/ui';
 import { errorMessage, useAuth } from '@/lib/auth';
@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 
 type MyTournament = {
   role: 'organizer' | 'admin' | 'participant';
-  tournament: { id: string; name: string; start_date: string | null; join_code: string };
+  tournament: { id: string; name: string; start_date: string | null; end_date: string | null; location: string | null; join_code: string };
 };
 
 export default function Home() {
@@ -32,7 +32,7 @@ export default function Home() {
       supabase.from('profiles').select('display_name').eq('id', userId).single(),
       supabase
         .from('tournament_members')
-        .select('role, tournament:tournaments!inner(id, name, start_date, join_code)')
+        .select('role, tournament:tournaments!inner(id, name, start_date, end_date, location, join_code)')
         .eq('user_id', userId)
         .order('created_at', { ascending: false }),
     ]).finally(() => {
@@ -123,6 +123,13 @@ export default function Home() {
             onPress={() => router.push({ pathname: '/tournaments/[id]', params: { id: tournament.id } })}
             accessibilityLabel={`Open ${tournament.name}, ${roleLabel(role)}`}>
             <CardTitle>{tournament.name}</CardTitle>
+            {/* Dates in mono (or "Dates to come", matching the web), then the place. */}
+            {formatDateRange(tournament.start_date, tournament.end_date) ? (
+              <Mono style={styles.cardDates}>{formatDateRange(tournament.start_date, tournament.end_date)}</Mono>
+            ) : (
+              <Text style={styles.codeLabel}>Dates to come</Text>
+            )}
+            {tournament.location ? <Text style={styles.cardWhen}>{tournament.location}</Text> : null}
             <View style={styles.cardMeta}>
               <Tag label={roleLabel(role)} />
               {role !== 'participant' ? (
@@ -264,4 +271,6 @@ const styles = StyleSheet.create({
   cardMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
   codeLabel: { fontFamily: fonts.headingRegular, fontStyle: 'italic', fontSize: 14, color: colors.muted },
   code: { fontSize: 13, letterSpacing: 1.5, fontStyle: 'normal', color: colors.text },
+  cardWhen: { fontSize: 14, fontFamily: fonts.body, color: colors.muted },
+  cardDates: { fontSize: 13, color: colors.text, marginTop: 2 },
 });

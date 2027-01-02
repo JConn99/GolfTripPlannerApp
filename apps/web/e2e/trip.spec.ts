@@ -34,8 +34,14 @@ test("an organizer sets up a trip and a guest joins by picking their roster spot
   await page.getByRole("combobox").selectOption({ label: "The Hackers" });
   await page.getByLabel("Team captain").check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Captain Rory Roster")).toBeVisible();
-  await expect(page.getByText("Handicap 12.4 · The Hackers captain")).toBeVisible();
+  // Team card: Rory is listed on the mini scorecard with the circled C
+  const hackers = page.locator(".team-card").filter({ hasText: "The Hackers" });
+  await expect(hackers.locator(".scorecard-row").filter({ hasText: "Rory Roster" }).getByRole("img", { name: "captain" })).toBeVisible();
+  // Roster row: team, captain mark and handicap column
+  const roryRow = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Edit Rory Roster" }) });
+  await expect(roryRow).toContainText("The Hackers");
+  await expect(roryRow.getByRole("img", { name: "captain" })).toBeVisible();
+  await expect(roryRow.locator(".hcp")).toContainText("12.4");
 
   // A guest joins with the code and claims the "Sam Spot" roster spot
   const guestContext = await browser.newContext();
@@ -53,7 +59,7 @@ test("an organizer sets up a trip and a guest joins by picking their roster spot
 
   // The organizer sees Sam has joined (no more "Hasn't joined yet" on that row)
   await page.reload();
-  const samRow = page.getByRole("listitem").filter({ hasText: "Sam Spot" });
+  const samRow = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Edit Sam Spot" }) });
   await expect(samRow).toBeVisible();
   await expect(samRow).not.toContainText("Hasn't joined yet");
 
@@ -63,7 +69,7 @@ test("an organizer sets up a trip and a guest joins by picking their roster spot
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Delete The Hackers?" })).toBeVisible();
   await dialog.getByRole("button", { name: "Delete team" }).click();
-  await expect(page.getByText("Captain Rory Roster")).toHaveCount(0);
+  await expect(page.locator(".team-card")).toHaveCount(0);
 });
 
 test("a guest cannot create a trip and is offered an account instead", async ({ page, browser }) => {

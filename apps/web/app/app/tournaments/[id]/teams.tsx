@@ -36,7 +36,7 @@ export function Teams({
 
   return (
     <>
-      <h2>Teams</h2>
+      <h2 id="teams-title">Teams</h2>
       {teams.length === 0 && (
         <p className="muted small">Add the sides for your team competition, then put players on them from the roster.</p>
       )}
@@ -104,7 +104,6 @@ function TeamCard({
   canManage: boolean;
   onEdit: () => void;
 }) {
-  const captain = players.find((p) => p.isCaptain);
   const average = formatHandicap(averageHandicap(players.map((p) => p.handicap)));
   const sorted = [...players].sort(
     (a, b) => Number(b.isCaptain) - Number(a.isCaptain) || a.display_name.localeCompare(b.display_name),
@@ -120,22 +119,40 @@ function TeamCard({
           </button>
         )}
       </div>
-      <span className="card-meta">
-        {[
-          players.length === 1 ? "1 player" : `${players.length} players`,
-          captain ? `Captain ${captain.display_name}` : null,
-          average !== null ? `Avg. handicap ${average}` : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+      <span className="team-summary">
+        {players.length === 1 ? "1 player" : `${players.length} players`}
+        {average !== null ? ` · average handicap ${average}` : ""}
       </span>
+      {/* A little scorecard: ruled rows, player on the left, handicap in a right-hand column. */}
       {sorted.length > 0 && (
-        <ul className="team-players">
+        <ul className="scorecard">
+          <li className="scorecard-head" aria-hidden="true">
+            <span>Player</span>
+            <span>Hcp</span>
+          </li>
           {sorted.map((p) => (
-            <li key={p.id}>
-              {p.display_name}
-              {p.isCaptain && <span className="muted"> (captain)</span>}
-              {p.handicap !== null && <span className="muted"> · {formatHandicap(p.handicap)}</span>}
+            <li key={p.id} className="scorecard-row">
+              <span className="scorecard-name">
+                {p.display_name}
+                {p.isCaptain && (
+                  <span className="captain-mark" role="img" aria-label="captain">
+                    C
+                  </span>
+                )}
+              </span>
+              <span className="hcp">
+                {p.handicap !== null ? (
+                  <>
+                    <span className="visually-hidden">handicap </span>
+                    {formatHandicap(p.handicap)}
+                  </>
+                ) : (
+                  <>
+                    <span aria-hidden="true">–</span>
+                    <span className="visually-hidden">no handicap</span>
+                  </>
+                )}
+              </span>
             </li>
           ))}
         </ul>

@@ -48,8 +48,8 @@ export function Roster({
 
   return (
     <>
-      <h2>
-        Roster <span className="muted">· {roster.length}</span>
+      <h2 id="roster-title" className="heading-row">
+        Roster <span className="count">{roster.length}</span>
       </h2>
       <ul className="list">
         {roster.map((m) =>
@@ -64,8 +64,14 @@ export function Roster({
                   {m.display_name}
                   {m.isSelf && <span className="muted"> (you)</span>}
                 </span>
-                <span className="card-meta">{memberMeta(m)}</span>
+                <MemberMeta m={m} />
               </span>
+              {m.handicap !== null && (
+                <span className="hcp">
+                  <span className="visually-hidden">handicap </span>
+                  {formatHandicap(m.handicap)}
+                </span>
+              )}
               {canManage && (
                 <button
                   type="button"
@@ -107,16 +113,21 @@ export function Roster({
   );
 }
 
-function memberMeta(m: RosterMember): string {
-  const handicap = formatHandicap(m.handicap);
-  return [
-    m.role !== "participant" ? roleLabel(m.role) : null,
-    handicap !== null ? `Handicap ${handicap}` : null,
-    m.teamName ? (m.isCaptain ? `${m.teamName} captain` : m.teamName) : null,
-    m.hasJoined ? null : "Hasn't joined yet",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+/** Printed-roster style: role in serif capitals, circled C for captain, team, then status in italic. */
+function MemberMeta({ m }: { m: RosterMember }) {
+  if (m.role === "participant" && !m.isCaptain && m.hasJoined && !m.teamName) return null;
+  return (
+    <span className="member-meta">
+      {m.role !== "participant" && <span className="role-caps">{roleLabel(m.role)}</span>}
+      {m.isCaptain && (
+        <span className="captain-mark" role="img" aria-label="captain">
+          C
+        </span>
+      )}
+      {m.teamName && <span>{m.teamName}</span>}
+      {!m.hasJoined && <span className="status-italic">Hasn&apos;t joined yet</span>}
+    </span>
+  );
 }
 
 function AddPlayer({ tournamentId, onDone }: { tournamentId: string; onDone: () => void }) {
