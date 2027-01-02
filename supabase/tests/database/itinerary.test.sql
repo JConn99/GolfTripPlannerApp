@@ -15,17 +15,17 @@ insert into auth.users (id, email, raw_user_meta_data, is_anonymous) values
 -- Trip A (organizer 1a) with an admin and a participant; trip B belongs to the stranger.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000001a","role":"authenticated","is_anonymous":false}', true);
 set local role authenticated;
-insert into public.tournaments (id, name, join_code) values ('30000000-0000-0000-0000-00000000000a', 'Trip A', 'ITNAAA');
+insert into public.tournaments (id, name, join_code) values ('30000000-0000-0000-0000-00000000000a', 'Trip A', 'RTNAAA');
 insert into public.tournament_members (id, tournament_id, display_name)
   values ('31000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-00000000000a', 'Rory Roster');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000001b","role":"authenticated","is_anonymous":false}', true);
-select public.join_tournament('ITNAAA');
+select public.join_tournament('RTNAAA');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000001c","role":"authenticated","is_anonymous":false}', true);
-select public.join_tournament('ITNAAA');
+select public.join_tournament('RTNAAA');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000001d","role":"authenticated","is_anonymous":false}', true);
-insert into public.tournaments (id, name, join_code) values ('30000000-0000-0000-0000-00000000000b', 'Trip B', 'ITNBBB');
+insert into public.tournaments (id, name, join_code) values ('30000000-0000-0000-0000-00000000000b', 'Trip B', 'RTNBBB');
 insert into public.tournament_members (id, tournament_id, display_name)
   values ('31000000-0000-0000-0000-00000000000b', '30000000-0000-0000-0000-00000000000b', 'Bea Other');
 
